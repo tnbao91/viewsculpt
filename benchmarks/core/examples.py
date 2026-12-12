@@ -4,13 +4,14 @@ import time
 import numpy as np
 from fixtures import OUT, ROOT, photo
 from PIL import Image
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 
 
 def knight_sheet():
     # Dataset adapter only: split the supplied three-view sheet into square canvases.
-    src = Image.open(ROOT / "examples/assets" / "knight/input.webp").convert("RGB")
+    src = Image.open(ROOT / "tests/fixtures/knight/input.webp").convert("RGB")
     sheet = {}
     for name, x, left_edge, r in [
         ("front", 405, 0, 760),
@@ -29,7 +30,7 @@ def examples():
         ("knight", sheet, True, False),
         (
             "color",
-            ROOT / "examples/assets" / "single-view/portrait/input.png",
+            ROOT / "tests/fixtures/portrait/input.png",
             False,
             True,
         ),

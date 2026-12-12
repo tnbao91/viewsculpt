@@ -3,9 +3,10 @@
 import os
 import sys
 
+from research_maps import predict
 from trace60_unseen import cases, edge49_batch, images, out, score
 
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.contour import errors, project
 from viewsculpt.legtrace import profiles
 from viewsculpt.multiview import topology

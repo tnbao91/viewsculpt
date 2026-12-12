@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
 import trimesh
+from research_geometry import reconstruct
 
-from viewsculpt import View, reconstruct
+from viewsculpt import View
 
 
 def sphere(n=64):

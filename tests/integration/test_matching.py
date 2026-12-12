@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, View, reconstruct
+from viewsculpt import Mesh, View
 from viewsculpt.geometry.contour import errors
 from viewsculpt.geometry.matching import footprints
 

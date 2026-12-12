@@ -1,5 +1,5 @@
 PYTHON ?= .venv/bin/python
-SOURCES := src tests benchmarks scripts examples/viewer/pack.py
+SOURCES := generate integrations src tests benchmarks scripts viewer/pack.py
 
 .PHONY: check lint test regression wheel
 
@@ -19,7 +19,7 @@ regression:
 wheel:
 	$(PYTHON) -m build --wheel
 
-DATASET ?= ../viewsculpt-data/regression/regression-v1.zip
+DATASET ?= .runtime/regression/regression-v1.zip
 .PHONY: catalog dataset verify-dataset regression-isolated
 
 catalog:

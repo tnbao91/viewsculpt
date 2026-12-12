@@ -12,12 +12,13 @@ from lamp import policy, select
 from lod_repair import decimate, fix, validate
 from model_audit import names
 from paint_guard import inspect
+from research_geometry import reconstruct
 from review_glb import compare_masks, review_files
 from transfer_clean import clean
 from transfer_detail import enhance
 from weighted_audit import weighted
 
-from viewsculpt import Mesh, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 
 
 def run(

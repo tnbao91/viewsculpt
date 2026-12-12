@@ -2,11 +2,11 @@
 
 import sys
 
+from research_geometry import reconstruct
 from topo_probe import inputs, root
 from track_cases import dest as out
 
 import viewsculpt
-from viewsculpt import reconstruct
 from viewsculpt.branches import proposal
 
 if __name__ == "__main__":

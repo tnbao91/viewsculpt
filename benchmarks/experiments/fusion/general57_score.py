@@ -7,9 +7,10 @@ import numpy as np
 import trimesh
 from edge49_review import save
 from general57 import edge49_batch, images, names, root, tags
+from research_geometry import reconstruct
 from transfer_review import samples
 
-from viewsculpt import Mesh, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 from viewsculpt.metrics import score
 from viewsculpt.surface import conflicts
 

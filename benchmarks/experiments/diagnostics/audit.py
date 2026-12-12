@@ -5,8 +5,9 @@ import csv
 import numpy as np
 from fixtures import OUT, ROOT, photo
 from PIL import Image, ImageDraw, ImageFont
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, View, reconstruct
+from viewsculpt import Mesh, View
 from viewsculpt.metrics import score
 
 dest = ROOT / "audit"

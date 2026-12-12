@@ -5,9 +5,10 @@ import os
 
 import numpy as np
 from fixtures import OUT, ROOT, photo
+from research_maps import predict
 from scipy.ndimage import binary_erosion
 
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 
 DIR = ROOT / "audit/fusion"
 DIR.mkdir(exist_ok=True, parents=True)

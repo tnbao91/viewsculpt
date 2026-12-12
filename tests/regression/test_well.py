@@ -2,8 +2,9 @@ import os
 
 import numpy as np
 import pytest
+from research_geometry import reconstruct
 
-from viewsculpt import reconstruct, well
+from viewsculpt import well
 from viewsculpt.inputs.images import prepare
 
 

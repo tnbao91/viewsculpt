@@ -7,9 +7,8 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import research_maps as coreml
 from PIL import Image
-
-from viewsculpt import coreml
 
 if len(sys.argv) > 1:
     folder = Path(sys.argv[1])

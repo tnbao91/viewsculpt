@@ -2,9 +2,10 @@ import json
 
 import numpy as np
 import pytest
+from research_geometry import reconstruct
 from scipy import ndimage as nd
 
-from viewsculpt import View, clay, pigment, reconstruct
+from viewsculpt import View, clay, pigment
 
 
 def fixture(soft=False):

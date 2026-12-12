@@ -7,11 +7,12 @@ from filter_trial import review
 from fixtures import OUT, ROOT, photo
 from lod_repair import issues
 from model_audit import names
+from research_geometry import reconstruct
 from transfer_review import samples
 
 import viewsculpt
 from audit import plot
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 
 root = ROOT / "audit/organic"
 print(viewsculpt.__file__, flush=True)

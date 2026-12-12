@@ -2,9 +2,9 @@
 
 import numpy as np
 import pytest
+from research_geometry import reconstruct
 from test_support import sphere
 
-from viewsculpt import reconstruct
 from viewsculpt.fusion.multiview import topology
 from viewsculpt.mesh.surface import conflicts
 

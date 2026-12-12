@@ -6,9 +6,10 @@ import sys
 
 import numpy as np
 from model_audit import DIR, OUT, N, inputs, tags
+from research_maps import predict
 from scipy import ndimage as nd
 
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 from viewsculpt.refine import basis
 
 

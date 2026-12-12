@@ -6,8 +6,9 @@ import cues63_trial_panel as cues63_panel
 from axis62_run import edge49_batch, score
 from cues63_cases import cases, images, root
 from cues63_profile import profile
+from research_maps import predict
 
-from viewsculpt import Mesh, axes, predict, prepare, seams
+from viewsculpt import Mesh, axes, prepare, seams
 from viewsculpt.contour import errors, project
 from viewsculpt.correspondence import agreement
 from viewsculpt.multiview import topology

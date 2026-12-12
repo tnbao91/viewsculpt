@@ -2,9 +2,10 @@ import os
 
 import numpy as np
 from general57 import edge49_batch, images
+from research_maps import predict
 from scipy import ndimage as nd
 
-from viewsculpt import predict, prepare, support
+from viewsculpt import prepare, support
 from viewsculpt.multiview import topology
 
 edge49_batch.install()

@@ -4,8 +4,9 @@ from pathlib import Path
 import numpy as np
 import trimesh as tm
 from PIL import Image
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 from viewsculpt.mesh import rotation
 
 root = Path("audit/solid80")

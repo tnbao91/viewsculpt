@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 import trimesh
 from PIL import Image
+from research_cli import main
+from research_geometry import reconstruct
 from test_registration import box
 
-import viewsculpt
-from viewsculpt import Mesh, prepare, reconstruct
-from viewsculpt.cli import main
+from viewsculpt import Mesh, prepare
 from viewsculpt.fusion.sweep import compete
 
 
@@ -40,11 +40,8 @@ def fixture():
     return inputs
 
 
-def test_sweep_cli_cpu(tmp_path, monkeypatch):
+def test_sweep_geometry(tmp_path):
     pytest.importorskip("igl")
-    monkeypatch.setattr(
-        viewsculpt, "predict", lambda *args: pytest.fail("prediction in sweep")
-    )
     data = fixture()
     args = [
         "build",

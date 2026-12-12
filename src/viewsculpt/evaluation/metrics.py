@@ -4,20 +4,39 @@ import numpy as np
 from scipy import ndimage as nd
 
 
+def silhouette(reference, visible):
+    a, b = reference, visible
+
+    def edge(mask):
+        return mask ^ nd.binary_erosion(mask)
+
+    distance = float(len(a))
+    if a.any() and b.any():
+        e, f = edge(a), edge(b)
+        distance = float(
+            np.percentile(
+                np.r_[
+                    nd.distance_transform_edt(~e)[f], nd.distance_transform_edt(~f)[e]
+                ],
+                95,
+            )
+        )
+    return dict(
+        iou=float(np.sum(a & b) / np.sum(a | b)) if (a | b).any() else None,
+        missing_px=int(np.sum(a & ~b)),
+        extra_px=int(np.sum(b & ~a)),
+        edge_p95_px=distance,
+    )
+
+
 def score(reference, candidate):
     truth, N = reference
     z, P = candidate
     a, b = np.isfinite(truth), np.isfinite(z)
 
-    def edge(m):
-        return m ^ nd.binary_erosion(m)
-
     if not (a & b).any():
         raise ValueError("No visible overlap")
-    d = np.r_[
-        nd.distance_transform_edt(~edge(a))[edge(b)],
-        nd.distance_transform_edt(~edge(b))[edge(a)],
-    ]
+    shape = silhouette(a, b)
     ok = nd.binary_erosion(a & b, iterations=2)
     if not ok.any():
         ok = a & b
@@ -38,8 +57,8 @@ def score(reference, candidate):
     hf = high(truth, a)[fine]
     test = high(z, b)[fine]
     return dict(
-        iou=float((a & b).sum() / (a | b).sum()),
-        edge_p95=float(np.percentile(d, 95)),
+        iou=shape["iou"],
+        edge_p95=shape["edge_p95_px"],
         samples=int(ok.sum()),
         depth_mae=float(np.mean(abs(diff))),
         relative_depth_mae=float(np.mean(abs(diff - np.median(diff)))),

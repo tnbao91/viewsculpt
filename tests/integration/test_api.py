@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
 import trimesh
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 from viewsculpt.evaluation.metrics import score
 from viewsculpt.geometry.volume import integrate, lifted
 from viewsculpt.inputs.images import ROT

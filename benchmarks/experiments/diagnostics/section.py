@@ -55,5 +55,5 @@ d.text(
     font_size=15,
     fill="#425469",
 )
-(OUT.parent / "reports").mkdir(parents=True, exist_ok=True)
-canvas.save(OUT.parent / "reports/sections.png")
+OUT.mkdir(parents=True, exist_ok=True)
+canvas.save(OUT / "sections.png")

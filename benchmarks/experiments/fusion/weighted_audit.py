@@ -10,12 +10,14 @@ from examples import knight_sheet
 from fusion_probe import fit, fuse
 from fusion_report import read, summarize
 from model_audit import DIR, OUT, N, inputs, tags
+from research_geometry import reconstruct
+from research_maps import predict
 from scipy import ndimage as nd
 from select_mesh import rank
 from skimage.measure import marching_cubes
 
 from audit import plot
-from viewsculpt import Mesh, predict, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 from viewsculpt.refine import refine
 from viewsculpt.volume import lifted, signed
 

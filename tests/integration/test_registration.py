@@ -3,10 +3,11 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
+from research_cli import main
+from research_geometry import reconstruct
 
 import viewsculpt
-from viewsculpt import prepare, reconstruct, register_views
-from viewsculpt.cli import main
+from viewsculpt import prepare, register_views
 from viewsculpt.inputs.images import ROT
 
 
@@ -81,15 +82,11 @@ def test_shared_translation_preserved():
         assert np.array_equal(a.mask, b.mask) and a is not b
 
 
-def test_scale_stops_before_inference(monkeypatch):
-    def fail(*args):
-        pytest.fail("prediction should not run")
-
-    monkeypatch.setattr(viewsculpt, "predict", fail)
+def test_scale_mismatch_rejected():
     data = box()
     data["top"][..., 3][:, :31] = 0
     with pytest.raises(ValueError, match="scale"):
-        reconstruct(data, size=80, model="fake", auto_align=True)
+        reconstruct(data, size=80, auto_align=True)
 
 
 def test_contradictory_pairs():
@@ -148,7 +145,6 @@ def test_cli_and_default(tmp_path, capsys):
         [
             *args,
             "--auto-align",
-            "--cpu",
             "--size",
             "80",
             "--steps",

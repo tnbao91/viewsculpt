@@ -4,8 +4,9 @@ import struct
 import numpy as np
 import pytest
 import trimesh
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, Result, View, reconstruct
+from viewsculpt import Mesh, Result, View
 from viewsculpt.appearance.albedo import solve
 from viewsculpt.refinement.refine import paint
 

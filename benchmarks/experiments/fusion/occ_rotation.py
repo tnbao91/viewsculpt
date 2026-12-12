@@ -4,13 +4,13 @@ import sys
 
 from body_build import verify
 from filter_trial import review
+from research_geometry import reconstruct
 from scipy.spatial.transform import Rotation
 from topo_probe import Mesh, names, photo, root
 from transfer_review import samples
 
 import viewsculpt
 from audit import plot
-from viewsculpt import reconstruct
 
 out = root.parent / "occlusion/release"
 m = Mesh.load(root / "bunny/reference.glb")

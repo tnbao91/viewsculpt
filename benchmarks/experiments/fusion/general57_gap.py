@@ -1,8 +1,9 @@
 import os
 
 from general57 import edge49_batch, images
+from research_maps import predict
 
-from viewsculpt import predict, prepare, support
+from viewsculpt import prepare, support
 from viewsculpt.multiview import topology
 
 edge49_batch.install()

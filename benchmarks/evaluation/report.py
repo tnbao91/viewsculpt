@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 from viewsculpt import Mesh
 
-REPORTS = OUT.parent / "reports"
+REPORTS = OUT
 REPORTS.mkdir(parents=True, exist_ok=True)
 
 tags = ["seal", "panel", "loop", "bowl", "otter"]
@@ -81,7 +81,7 @@ for key, title in [
     )
 report += [
     "",
-    "Các vùng đo định nghĩa trong benchmarks/evaluation/evaluate.py và benchmarks/fixtures/unseen.py. Chi tiết đo trên độ sâu render của GLB, không lấy từ màu. Tương quan chi tiết là Pearson trên độ sâu trừ bản làm mờ Gaussian với sigma 2 px. Bảng measurements.csv có kết quả cho từng vật thể và góc.",
+    "Các vùng đo định nghĩa trong benchmarks/evaluation/evaluate.py và benchmarks/generators/unseen.py. Chi tiết đo trên độ sâu render của GLB, không lấy từ màu. Tương quan chi tiết là Pearson trên độ sâu trừ bản làm mờ Gaussian với sigma 2 px. Bảng measurements.csv có kết quả cho từng vật thể và góc.",
     "",
     "Các mẫu dùng để phát triển và điều chỉnh thuật toán. Ảnh 37° không được đưa vào hàm dựng, nhưng nhóm phát triển đã xem kết quả góc này. Đây không phải tập kiểm định độc lập hay ước lượng sai số trên ảnh chụp bất kỳ.",
     "",

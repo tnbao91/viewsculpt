@@ -20,5 +20,5 @@ def benchmark_workspace(tmp_path_factory):
     root = tmp_path_factory.mktemp("bench")
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(fixtures, "ROOT", root)
-        patch.setattr(fixtures, "OUT", root / "output/results")
+        patch.setattr(fixtures, "OUT", root / "output/benchmarks")
         yield

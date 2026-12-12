@@ -8,13 +8,15 @@ import numpy as np
 from fusion_probe import fit
 from fusion_report import summarize
 from model_audit import OUT, N, inputs
+from research_geometry import reconstruct
+from research_maps import predict
 from scipy import ndimage as nd
 from select_mesh import rank
 from skimage.measure import marching_cubes
 from weighted_audit import dest, load_views, topology, weighted
 
 from audit import plot
-from viewsculpt import Mesh, predict, reconstruct
+from viewsculpt import Mesh
 from viewsculpt.refine import refine
 from viewsculpt.volume import lifted, signed
 

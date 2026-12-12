@@ -1,1 +1,0 @@
-../benchmarks/CATALOG.md

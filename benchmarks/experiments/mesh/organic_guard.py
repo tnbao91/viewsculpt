@@ -3,9 +3,8 @@ import sys
 from filter_trial import review
 from lod_repair import issues, validate
 from organic_data import Mesh, names, root
+from research_geometry import reconstruct
 from transfer_review import samples
-
-from viewsculpt import reconstruct
 
 for tag in sys.argv[1:]:
     folder = root / tag

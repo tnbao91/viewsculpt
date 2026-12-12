@@ -1,10 +1,12 @@
-"""Run with a fresh interpreter containing only the installed wheel and its dependencies."""
+"""Check the installed CLI without downloading a model on CI."""
 
 import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import trimesh
 
 import viewsculpt
 
@@ -14,32 +16,39 @@ if not package.is_relative_to(Path(sys.prefix).resolve()) or package.is_relative
     root / "src"
 ):
     raise RuntimeError(f"Expected installed wheel, got {package}")
-if not (package / "inference/MoGe.swift").is_file():
-    raise RuntimeError("Missing Swift adapter")
-
+legacy = {
+    "appearance",
+    "geometry",
+    "inference",
+    "refinement",
+    "fusion",
+    "mesh",
+    "inputs",
+    "_compat.py",
+    "result.py",
+    "pipeline.py",
+    "providers.py",
+}
+unexpected = legacy.intersection(p.name for p in package.iterdir())
+if unexpected:
+    raise RuntimeError(f"Research code in production wheel: {unexpected}")
+files = {p.name for p in (package / "rendering").iterdir() if p.is_file()}
+if files != {"__init__.py", "metal.py", "Geometry.swift"}:
+    raise RuntimeError(f"Unexpected rendering package contents {files}")
 with tempfile.TemporaryDirectory() as tmp:
-    target = Path(tmp) / "knight.glb"
+    target = Path(tmp) / "test.glb"
     cli = Path(sys.executable).parent / "viewsculpt"
-    subprocess.run(
-        [
-            cli,
-            "build",
-            root / "examples/assets/knight/input.webp",
-            "--cpu",
-            "--size",
-            "192",
-            "-o",
-            target,
-        ],
-        cwd=tmp,
-        check=True,
-    )
-    report = json.loads(target.with_suffix(".json").read_text())
-    mesh = viewsculpt.Mesh.load(target)
-    if (
-        not len(mesh.faces)
-        or len(mesh.faces) != report["triangles"]
-        or report["normal_views"]
+    assert not hasattr(viewsculpt, "reconstruct")
+    for args in (
+        ["build"],
+        ["evaluate", target, target],
+        ["evaluate", target],
     ):
-        raise RuntimeError("CPU mesh and report disagree")
-    print(f"Wheel OK: {len(mesh.faces)} triangles")
+        result = subprocess.run([cli, *args], cwd=tmp, capture_output=True, text=True)
+        assert result.returncode == 2 and not target.exists(), result.stderr
+    trimesh.creation.box().export(target)
+    original = target.read_bytes()
+    report = subprocess.check_output([cli, "evaluate", target], cwd=tmp, text=True)
+    assert json.loads(report)["triangles"] == 12
+    assert target.read_bytes() == original
+    print("Wheel OK. Read-only GLB evaluation works without research dependencies.")

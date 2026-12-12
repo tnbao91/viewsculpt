@@ -6,9 +6,10 @@ import sys
 from axis62_run import edge49_batch, score, size
 from light64_cases import images as source
 from light64_cases import known, root
+from research_maps import predict
 
 import viewsculpt
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.multiview import consider_profile
 
 

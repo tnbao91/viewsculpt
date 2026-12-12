@@ -2,8 +2,8 @@ import os
 
 import numpy as np
 from fixtures import OUT, N
+from research_maps import predict
 
-from viewsculpt.coreml import predict
 from viewsculpt.images import prepare
 
 for tag in ("seal", "loop", "otter"):

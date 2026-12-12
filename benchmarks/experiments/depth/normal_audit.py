@@ -7,9 +7,10 @@ import sys
 import numpy as np
 from model_audit import DIR, OUT, N, inputs, tags
 from oblique_audit import angles, renders
+from research_maps import predict
 from scipy.sparse import coo_matrix
 
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 from viewsculpt.images import unit
 from viewsculpt.mesh import normals, render
 from viewsculpt.metrics import score

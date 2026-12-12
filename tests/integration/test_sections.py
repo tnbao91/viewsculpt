@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
 import trimesh
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, View, reconstruct
+from viewsculpt import Mesh, View
 from viewsculpt.geometry.sections import proposal
 
 pytest.importorskip("igl")

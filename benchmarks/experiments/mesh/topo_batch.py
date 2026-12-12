@@ -7,12 +7,13 @@ import numpy as np
 from body_build import verify
 from filter_trial import review
 from fixtures import OUT
+from research_geometry import reconstruct
 from topo_probe import dest, inputs, root
 from transfer_review import samples
 
 import viewsculpt
 from audit import plot
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 
 tags = "bunny closed cow bone loop panel otter seal".split()
 out = dest / "release"

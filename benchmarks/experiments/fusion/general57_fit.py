@@ -2,9 +2,10 @@ import os
 
 import numpy as np
 from general57 import Mesh, edge49_batch, images, root, tags
+from research_maps import predict
 from scipy.ndimage import binary_erosion
 
-from viewsculpt import predict, prepare
+from viewsculpt import prepare
 
 edge49_batch.install()
 for t in tags:

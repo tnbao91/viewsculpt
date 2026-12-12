@@ -4,7 +4,7 @@ import signal
 import subprocess
 import sys
 
-from viewsculpt import predict
+from research_maps import predict
 
 
 def guarded(view, model):

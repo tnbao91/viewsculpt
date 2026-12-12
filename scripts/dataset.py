@@ -12,8 +12,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "datasets/regression-v1.sha256"
-DEFAULT = ROOT.parent / "viewsculpt-data/regression/regression-v1.zip"
+MANIFEST = ROOT / "benchmarks/datasets/regression-v1.sha256"
+DEFAULT = ROOT / ".runtime/regression/regression-v1.zip"
 
 
 def manifest(path=MANIFEST):
@@ -52,7 +52,7 @@ def pack(root, archive, files):
             for name, digest in files.items():
                 # The frozen v1 ZIP retains the original results/ names.
                 source = (
-                    root / "output" / name
+                    root / "output/benchmarks" / name.removeprefix("results/")
                     if name.startswith("results/")
                     else root / name
                 )
@@ -83,16 +83,16 @@ def run(archive, files):
         work = Path(tmp)
         unpack(archive, files, work)
         (work / "output").mkdir()
-        (work / "results").rename(work / "output/results")
-        for folder in ("tests", "benchmarks", "scripts", "datasets"):
+        (work / "results").rename(work / "output/benchmarks")
+        for folder in ("tests", "benchmarks", "scripts"):
             shutil.copytree(
                 ROOT / folder,
                 work / folder,
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
-        shutil.copyfile(ROOT / "pyproject.toml", work / "pyproject.toml")
+        for name in ("pyproject.toml", "generate"):
+            shutil.copyfile(ROOT / name, work / name)
         env = dict(os.environ, VIEWSCULPT_BENCH="1", OPENBLAS_NUM_THREADS="1")
-        env.pop("VIEWSCULPT_MODEL", None)
         report = work / "regression.xml"
         status = subprocess.call(
             [sys.executable, "-m", "pytest", "-q", f"--junitxml={report}"],

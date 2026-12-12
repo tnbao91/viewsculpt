@@ -7,9 +7,10 @@ from freeform import review, samples, verify
 from groove_cases import out
 from groove_detect import Mesh, current
 from groove_paint import neutralize
+from research_geometry import reconstruct
+from research_maps import predict
 
 from audit import plot
-from viewsculpt import predict, reconstruct
 
 for tag in ["paint", "panel"]:
     ref, views, _, m = current(tag)

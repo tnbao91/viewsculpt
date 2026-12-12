@@ -6,10 +6,11 @@ import sys
 import numpy as np
 from fixtures import OUT
 from organic_data import Mesh, names, photo, root
+from research_maps import predict
 from scipy import ndimage as nd
 from skimage.measure import marching_cubes
 
-from viewsculpt import predict, prepare, support
+from viewsculpt import prepare, support
 
 dest = root.parent / "topology"
 

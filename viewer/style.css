@@ -1,0 +1,27 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: #eef1f3; font: 14px system-ui; color: #172637 }
+header, footer, footer div, label { display: flex; align-items: center; gap: 8px }
+header, footer { position: fixed; width: 100%; padding: 18px 24px; z-index: 1; flex-wrap: wrap }
+header { top: 0; gap: 16px }
+strong { font-size: 18px; letter-spacing: -.6px }
+#status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #435660 }
+main { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; width: 90%; pointer-events: none }
+main svg { color: #147368 }
+h1 { font-size: clamp(22px,4vw,32px); letter-spacing: -.8px; margin: 14px 0 0 }
+p { color: #546672 }
+footer { bottom: 0; justify-content: center }
+button, select, label { border: 1px solid #d5dde4; border-radius: 10px; background: #fff; padding: 10px 14px; font: inherit; color: inherit; cursor: pointer }
+button:hover, #open, button[aria-pressed=true] { background: #135655; color: white }
+#open:hover { background: #0c3938 }
+small { width: 100%; text-align: center; color: #435660 }
+canvas { display: block }
+input { accent-color: #135655; width: 96px; margin: 0 }
+@media(max-width: 700px) {
+  header, footer { padding: 12px; gap: 8px }
+  label, select, button { padding: 7px 9px }
+  body { font-size: 12px }
+  input { width: 74px }
+  #status { flex-basis: 100%; order: 3 }
+  #open { margin-left: auto }
+}

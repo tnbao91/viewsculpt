@@ -3,8 +3,9 @@
 import inspect
 
 from axis62_run import edge49_batch, root, score, size, source
+from research_maps import predict
 
-from viewsculpt import axes, predict, prepare
+from viewsculpt import axes, prepare
 from viewsculpt.contour import errors, project
 from viewsculpt.correspondence import agreement
 

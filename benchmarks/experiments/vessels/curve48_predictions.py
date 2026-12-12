@@ -4,9 +4,8 @@ import hashlib
 import tempfile
 
 import numpy as np
+import research_maps as coreml
 from curve48_case import out
-
-from viewsculpt import coreml
 
 
 def install():

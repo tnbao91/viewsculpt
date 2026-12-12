@@ -9,10 +9,9 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import research_maps as coreml
 from edge49_case import images, out, viewsculpt
 from PIL import Image
-
-from viewsculpt import coreml
 
 
 def key(rgb):

@@ -5,10 +5,11 @@ import sys
 from pathlib import Path
 
 import edge49_batch
-from fixtures import photo
+from fixtures import OUT, photo
 from model_audit import names
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 
 root = Path("audit/general57")
 dev = "bunny cow scan otter bowl seal loop panel spot armadillo horse-up rocker-arm".split()
@@ -19,8 +20,8 @@ tags = dev + later
 def ref(t):
     if t in ["bunny", "cow", "scan"]:
         return Mesh.load(Path("audit/organic") / t / "reference.glb")
-    if (Path("results") / t / "truth.glb").exists():
-        return Mesh.load(Path("results") / t / "truth.glb")
+    if (OUT / t / "truth.glb").exists():
+        return Mesh.load(OUT / t / "truth.glb")
     from freeform import reference
 
     return reference(t)

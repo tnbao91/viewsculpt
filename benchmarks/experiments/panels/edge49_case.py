@@ -52,7 +52,7 @@ def images(tag):
 def check():
     import os
 
-    from viewsculpt import coreml
+    import research_maps as coreml
 
     class Miss(Exception):
         pass

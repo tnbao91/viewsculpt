@@ -3,10 +3,11 @@ import sys
 
 import numpy as np
 from limb58_slices import section
+from research_maps import predict
 from scipy import ndimage as nd
 from trace59_blind import edge49_batch, images, out
 
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.legtrace import detect, profiles, runs, solve
 
 edge49_batch.install()

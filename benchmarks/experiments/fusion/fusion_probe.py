@@ -7,11 +7,13 @@ import sys
 import numpy as np
 from fixtures import OUT
 from model_audit import DIR, N, inputs, tags
+from research_geometry import reconstruct
+from research_maps import predict
 from scipy import ndimage as nd
 from scipy.optimize import least_squares
 from skimage.measure import marching_cubes
 
-from viewsculpt import Mesh, predict, reconstruct
+from viewsculpt import Mesh
 from viewsculpt.metrics import score
 from viewsculpt.refine import refine
 from viewsculpt.volume import integrate, lifted, signed

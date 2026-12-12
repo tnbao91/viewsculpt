@@ -3,9 +3,10 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
+from research_geometry import reconstruct
 from test_registration import box
 
-from viewsculpt import prepare, prepare_registered, reconstruct, register_views
+from viewsculpt import prepare, prepare_registered, register_views
 from viewsculpt.inputs.subpixel import recover
 
 

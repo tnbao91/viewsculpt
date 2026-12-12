@@ -1,6 +1,6 @@
 # Danh mục benchmark
 
-929 script Python thuộc 134 nhóm. Tạo lại bằng `make catalog`. Các số là mã đợt nghiên cứu lấy từ tên file.
+939 script Python thuộc 137 nhóm. Tạo lại bằng `make catalog`. Các số là mã đợt nghiên cứu lấy từ tên file.
 
 ## Theo đợt nghiên cứu
 
@@ -59,7 +59,7 @@
 
 ### fixtures
 
-[fixtures](fixtures/fixtures.py)
+[fixtures](generators/fixtures.py)
 
 ### evaluate
 
@@ -67,11 +67,11 @@
 
 ### holdout
 
-[holdout](fixtures/holdout.py) · [holdout_pot](fixtures/holdout_pot.py)
+[holdout](generators/holdout.py) · [holdout_pot](generators/holdout_pot.py)
 
 ### unseen
 
-[unseen](fixtures/unseen.py)
+[unseen](generators/unseen.py)
 
 ### frozen
 
@@ -103,6 +103,18 @@
 ### landmark
 
 [landmark_audit](experiments/diagnostics/landmark_audit.py)
+
+### research
+
+[research_build](core/research_build.py) · [research_cli](core/research_cli.py) · [research_geometry](core/research_geometry.py) · [research_maps](core/research_maps.py) · [research_pipeline](core/research_pipeline.py) · [research_providers](core/research_providers.py) · [research_worker](core/research_worker.py)
+
+### hunyuan
+
+[hunyuan_compare](evaluation/hunyuan_compare.py) · [hunyuan_refine](evaluation/hunyuan_refine.py)
+
+### providers
+
+[providers_compare](evaluation/providers_compare.py)
 
 ### model
 

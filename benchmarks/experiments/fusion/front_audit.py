@@ -8,11 +8,12 @@ import numpy as np
 from fusion_probe import fit
 from model_audit import DIR, OUT, N, inputs, tags
 from oblique_audit import angles, renders
+from research_maps import predict
 from scipy import ndimage as nd
 from select_mesh import rank
 from skimage.measure import marching_cubes
 
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 from viewsculpt.metrics import score
 from viewsculpt.refine import refine
 from viewsculpt.volume import lifted, signed

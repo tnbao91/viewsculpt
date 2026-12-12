@@ -6,10 +6,11 @@ from dataclasses import replace
 import numpy as np
 from freeform import Mesh, review, samples, verify
 from groove_cases import fixture, out, painted
+from research_geometry import reconstruct
+from research_maps import predict
 from scipy import ndimage as nd
 
 from audit import plot
-from viewsculpt import predict, reconstruct
 
 
 def neutralize(v, preserve=False):

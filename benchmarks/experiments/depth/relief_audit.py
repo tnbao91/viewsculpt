@@ -5,8 +5,9 @@ import os
 
 import numpy as np
 from model_audit import DIR, OUT, N, inputs, tags
+from research_maps import predict
 
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 
 
 def measure(obj):

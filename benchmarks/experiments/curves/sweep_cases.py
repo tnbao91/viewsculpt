@@ -72,9 +72,9 @@ def truth(tag):
 
 if __name__ == "__main__":
     from body_build import verify
+    from research_geometry import reconstruct
 
     import viewsculpt
-    from viewsculpt import reconstruct
 
     ver = sys.argv[1]
     assert f"/{ver}/isolate/" in viewsculpt.__file__

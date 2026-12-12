@@ -48,3 +48,15 @@ def test_invalid_manifest(dataset, tmp_path):
     path.write_text("a  audit/../../outside\n")
     with pytest.raises(ValueError, match="Invalid dataset path"):
         dataset.manifest(path)
+
+
+def test_benchmark_path_preserves_v1_archive_name(dataset, tmp_path):
+    mesh = tmp_path / "output/benchmarks/seal/one.glb"
+    mesh.parent.mkdir(parents=True)
+    mesh.write_bytes(b"sample")
+    archive = tmp_path / "sample.zip"
+    key = "results/seal/one.glb"
+    files = {key: hashlib.sha256(mesh.read_bytes()).hexdigest()}
+    dataset.pack(tmp_path, archive, files)
+    dataset.unpack(archive, files)
+    assert not (tmp_path / "results").exists()

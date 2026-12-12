@@ -4,9 +4,10 @@ import os
 import sys
 
 import numpy as np
+from research_maps import predict
 from trace59_blind import edge49_batch, images, out, score
 
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.contour import errors, project
 from viewsculpt.legtrace import detect, profiles, runs, solve
 from viewsculpt.multiview import topology

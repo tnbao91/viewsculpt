@@ -1,10 +1,11 @@
 from inverse_refine import stages
 from lod_repair import issues, validate
+from research_geometry import reconstruct
 from transfer_build import dest, inputs, tags
 from transfer_clean import clean
 from transfer_trial import cases
 
-from viewsculpt import Mesh, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 
 
 def run(tag):

@@ -8,7 +8,6 @@ build/
 
 # Local benchmark outputs and build artifacts
 /audit
-/results
 /output/
 /dist/
 /before-cavity.txt
@@ -16,3 +15,7 @@ build/
 /volume-original.txt
 .DS_Store
 .env
+
+# Local generator environments, weights and regression fixtures
+/.runtime/
+/viewer/node_modules/

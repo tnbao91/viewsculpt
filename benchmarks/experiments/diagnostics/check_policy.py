@@ -6,9 +6,10 @@ import os
 import numpy as np
 from fusion_report import read
 from model_audit import DIR, OUT, inputs, tags
+from research_maps import predict
 from try_fusion import choose
 
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 
 
 def run():

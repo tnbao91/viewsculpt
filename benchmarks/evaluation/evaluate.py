@@ -4,8 +4,9 @@ import time
 import numpy as np
 import trimesh
 from fixtures import OUT, N, photo
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 from viewsculpt.metrics import score
 
 

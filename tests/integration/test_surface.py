@@ -2,8 +2,9 @@ import json
 
 import numpy as np
 import pytest
+from research_geometry import reconstruct
 
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 from viewsculpt.mesh.surface import conflicts, guard
 
 pytest.importorskip("igl.predicates")

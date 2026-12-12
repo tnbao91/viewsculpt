@@ -4,11 +4,12 @@ import os
 
 import numpy as np
 from model_audit import inputs
+from research_maps import predict
 from scipy.ndimage import gaussian_filter
 from skimage.measure import marching_cubes
 from weighted_audit import dest
 
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 
 
 def make():

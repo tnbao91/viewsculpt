@@ -6,9 +6,10 @@ import light64_trial_panel as light64_panel
 import numpy as np
 from axis62_run import edge49_batch, score
 from light64_cases import cases, images, root
+from research_maps import predict
 
 import viewsculpt.lighting_profile as lighting
-from viewsculpt import Mesh, axes, predict, prepare
+from viewsculpt import Mesh, axes, prepare
 from viewsculpt.contour import errors, project
 from viewsculpt.correspondence import agreement
 from viewsculpt.lighting_profile import library

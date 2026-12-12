@@ -5,8 +5,9 @@ import time
 
 from general57 import edge49_batch, images, root, tags
 from general57_score import audit
+from research_maps import predict
 
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.refine import refine
 from viewsculpt.support import construct_support
 from viewsculpt.surface import guard

@@ -7,11 +7,12 @@ import numpy as np
 from fusion_report import summarize
 from model_audit import OUT, N, inputs
 from profile_audit import sections
+from research_maps import predict
 from select_mesh import rank
 from weighted_audit import dest, load_views, topology, weighted
 
 from audit import plot
-from viewsculpt import Mesh, predict
+from viewsculpt import Mesh
 
 
 def spans(obj, mask):

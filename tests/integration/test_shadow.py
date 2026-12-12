@@ -2,8 +2,8 @@
 
 import numpy as np
 import pytest
+from research_geometry import reconstruct
 
-from viewsculpt import reconstruct
 from viewsculpt.geometry.shadow import fit
 
 
@@ -52,8 +52,7 @@ def test_cli_and_api(tmp_path):
     pytest.importorskip("igl")
     pytest.importorskip("manifold3d")
     from PIL import Image
-
-    from viewsculpt.cli import main
+    from research_cli import main
 
     n = 96
     a, b, mask, hole = fixture(22, (0.4, -0.25))
@@ -76,7 +75,6 @@ def test_cli_and_api(tmp_path):
             "build",
             str(paths["front"]),
             *[i for k in list(paths)[1:] for i in ("--" + k, str(paths[k]))],
-            "--cpu",
             "--aligned",
             "--size",
             "96",

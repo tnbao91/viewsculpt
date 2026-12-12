@@ -3,9 +3,10 @@
 import json
 
 from axis62_run import edge49_batch, known, root, score, size, source
+from research_maps import predict
 
 import viewsculpt
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.multiview import consider_axes
 
 

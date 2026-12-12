@@ -1,0 +1,13 @@
+{
+  "name": "viewsculpt-viewer",
+  "private": true,
+  "scripts": {
+    "build": "esbuild app.js --bundle --minify --outfile=bundle.js",
+    "test": "node test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "three": "0.187.0"
+  }
+}

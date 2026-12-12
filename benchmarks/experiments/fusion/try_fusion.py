@@ -8,11 +8,13 @@ from pathlib import Path
 import numpy as np
 from fusion_probe import fuse
 from model_audit import N, names
+from research_geometry import reconstruct
+from research_maps import predict
 from review_glb import review, review_files
 from select_mesh import rank
 from weighted_audit import weighted
 
-from viewsculpt import Mesh, predict, prepare, reconstruct
+from viewsculpt import Mesh, prepare
 
 
 def choose(front, reports):

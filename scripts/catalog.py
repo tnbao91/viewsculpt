@@ -8,7 +8,7 @@ from pathlib import Path
 BENCH = Path(__file__).resolve().parents[1] / "benchmarks"
 TOPICS = {
     "Bộ chuẩn và báo cáo": "run fixtures evaluate holdout unseen frozen report examples",
-    "Đo sai số và kiểm tra kết quả": "audit check compare landmark model oblique review section signal transfer",
+    "Đo sai số và kiểm tra kết quả": "audit check compare landmark research hunyuan providers model oblique review section signal transfer",
     "Căn ảnh và kết hợp nhiều góc": "axis clay front fusion general57 inverse lateral occ profile register select subset subpixel try warm warp weighted",
     "Màu, vật liệu và ánh sáng": "albedo77 chroma gamma56 lamp light64 light74 light83 material71 paint pigment relight",
     "Độ sâu và chi tiết bề mặt": "crease depth55 detail detail81 groove inset interior micro normal relief rim rim50 rim82 stereo84 tilt",
@@ -64,7 +64,11 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     index = BENCH / "CATALOG.md"
-    content = render(p for p in BENCH.rglob("*.py") if p.parent != BENCH)
+    content = render(
+        p
+        for p in BENCH.rglob("*.py")
+        if p.parent != BENCH and "legacy" not in p.relative_to(BENCH).parts
+    )
     if args.check:
         if not index.exists() or index.read_text() != content:
             raise SystemExit("Benchmark index is stale. Run make catalog.")

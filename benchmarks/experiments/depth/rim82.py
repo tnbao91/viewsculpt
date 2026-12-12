@@ -8,10 +8,11 @@ import numpy as np
 from detail81_hold import blind, fresh, hold, sealed
 from detail81_hold import dst as previous
 from link78_score import conflicts, samples, score, topology
+from research_geometry import reconstruct
 from solid80 import views
 from solid80_cases import cases, names, root
 
-from viewsculpt import Mesh, reconstruct
+from viewsculpt import Mesh
 
 dst = Path("audit/rim82")
 release = dst / "release"

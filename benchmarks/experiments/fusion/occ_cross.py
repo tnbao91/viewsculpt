@@ -5,6 +5,7 @@ import sys
 import numpy as np
 from body_build import verify
 from filter_trial import review
+from research_geometry import reconstruct
 from scipy.ndimage import gaussian_filter
 from skimage.measure import marching_cubes
 from topo_probe import Mesh, names, photo, root
@@ -12,7 +13,6 @@ from transfer_review import samples
 
 import viewsculpt
 from audit import plot
-from viewsculpt import reconstruct
 
 
 def crossed():

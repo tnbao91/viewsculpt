@@ -3,8 +3,9 @@ import os
 import numpy as np
 from body_probe import grid
 from occ_cross import Mesh, crossed, names, photo, root
+from research_maps import predict
 
-from viewsculpt import predict, prepare
+from viewsculpt import prepare
 
 dest = root.parent / "sweep"
 

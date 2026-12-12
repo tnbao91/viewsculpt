@@ -1,10 +1,12 @@
 import os
 
 from model_audit import names
+from research_geometry import reconstruct
+from research_maps import predict
 from transfer_shapes import dest, tags
 from weighted_audit import topology, weighted
 
-from viewsculpt import predict, prepare, reconstruct
+from viewsculpt import prepare
 
 
 def inputs(tag):

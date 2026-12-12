@@ -2,8 +2,9 @@ import os
 
 from general57 import edge49_batch, images, root
 from general57_score import audit
+from research_maps import predict
 
-from viewsculpt import Mesh, predict, prepare
+from viewsculpt import Mesh, prepare
 from viewsculpt.contour import project
 from viewsculpt.refine import refine
 from viewsculpt.support import construct_support
