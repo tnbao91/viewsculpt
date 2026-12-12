@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViewSculpt 83.1 · Ánh sáng và hình khối</title>
+<style>body{background:#0f1925;color:#f2f6fb;font:16px system-ui;max-width:1344px;margin:3vw auto;padding:0 18px}h1{font-size:25px}h2{font-size:19px;margin-top:28px}p{line-height:1.55;color:#bad1dd}select,button{font:inherit;padding:6px 10px;border:0;border-radius:6px}output{color:#62e2bf}section{display:flex;text-align:center;margin:15px 0;font-size:clamp(10px,1.2vw,16px)}section b{flex:1}img{width:100%}article{background:#192939;padding:12px 20px;border-radius:10px}.grid{display:grid;grid-template-columns:90px repeat(24,1fr);gap:3px;margin:.4em 0}.grid button{padding:8px 0;font-size:12px;min-width:0;color:white;cursor:pointer}.grid button:hover,.grid button:focus{outline:2px solid white}.ok{background:#196655}.bad{background:#a63826}.miss{background:#475465}#summary{display:block;margin-top:14px}small{color:#b7cadb}</style>
+<h1>ViewSculpt · Kiểm tra ánh sáng và độ sâu</h1>
+<select id="item" aria-label="Vật thể"></select> <output id="label"></output>
+<section><b>Ảnh đầu vào</b><b>Chuẩn</b><b>82.3</b><b>83.1</b><b>Sai số 82.3</b><b>Sai số 83.1</b></section>
+<img id="pic" alt="So sánh GLB với hình chuẩn ở góc xoay 28 độ và nghiêng 34 độ">
+<small>Cam biểu thị sai số độ sâu lớn. Hồng đánh dấu phần lệch đường bao. Các ảnh hình khối dùng cùng vật liệu xám.</small>
+<output id="summary"></output>
+<article id="stress"><h2>Độ nhạy của bộ dò hốc với 24 hướng sáng khác</h2>
+<select id="space" aria-label="Hệ tọa độ ánh sáng"><option value="world">Đèn cố định trong không gian</option><option value="camera">Đèn theo camera</option></select>
+<select id="set" aria-label="Bộ kiểm tra"><option value="hold">Kiểm tra ngẫu nhiên</option><option value="transfer">Bộ phát triển</option></select>
+<p>Chọn ô để xem độ sâu. Xanh là sai số ≤ 2 px, đỏ là sai số lớn hơn, xám là không phát hiện hốc.</p>
+<div id="grid"></div><output id="readout"></output>
+<p>Phép thử này chỉ đo bộ dò trên hình bao đã khớp. Phần trên đo GLB dựng lại từ đủ năm ảnh.</p></article>
+<script>
+const data=DATA_ROWS,$=k=>document.getElementById(k),item=$('item'),fmt=v=>v==null?'bỏ qua':v.toFixed(2)+' px',light={world:'Mẫu mới · đèn cố định',control:'Đối chứng',high:'Đèn từ trên cao',side:'Đèn ngang',left:'Chếch trái',right:'Chếch phải',below:'Đèn từ dưới',head:'Đèn chính diện'};
+for(const k of Object.keys(data))item.add(new Option(k,k));
+function render(){
+const {base:a,final:b,img}=data[item.value],set=$('set').value,space=$('space').value;
+$('label').value=light[b.light]+' · Độ sâu chuẩn '+fmt(b.truth)+' · 82.3  '+fmt(a.depth)+' → 83.1  '+fmt(b.depth);
+$('pic').src='data:image/webp;base64,'+img;
+$('summary').value='12 góc mới · MAE toàn vật  '+fmt(a.depth_mae)+' → '+fmt(b.depth_mae)+'   ·   IoU  '+a.iou.toFixed(3)+' → '+b.iou.toFixed(3)+'   ·   Lệch pháp tuyến  '+a.normal_deg.toFixed(1)+'° → '+b.normal_deg.toFixed(1)+'°';
+$('stress').hidden=!b[set]||b.light==='control';if($('stress').hidden)return;
+const grid=$('grid');grid.replaceChildren();
+function show(i){$('readout').value='Hướng '+(i+1)+' · Chuẩn '+fmt(b.truth)+' · 82.3  '+fmt(a[set][space][i])+' · 83.1  '+fmt(b[set][space][i])}
+for(const row of [a,b]){const bar=document.createElement('div');bar.className='grid';bar.textContent=row===a?'82.3':'83.1';grid.append(bar);
+row[set][space].forEach((v,i)=>{const cell=document.createElement('button');cell.className=v==null?'miss':Math.abs(v-b.truth)<=2?'ok':'bad';cell.textContent=i+1;cell.title=fmt(v);cell.onclick=cell.onfocus=cell.onmouseover=()=>show(i);bar.append(cell)})}
+show(0)
+}
+item.onchange=$('space').onchange=$('set').onchange=render;render()
+</script></html>

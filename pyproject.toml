@@ -1,0 +1,20 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+[project]
+name="viewsculpt"
+version="0.1.0"
+description="Orthographic image to solid mesh reconstruction and geometry benchmarks"
+readme="README.md"
+requires-python=">=3.10"
+dependencies=["numpy>=1.24","scipy>=1.12","pillow>=10","trimesh>=4","scikit-image>=0.22","numba>=0.60"]
+[project.scripts]
+viewsculpt="viewsculpt.cli:main"
+[tool.setuptools.package-data]
+viewsculpt=["*.swift"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I"]
+
+[project.optional-dependencies]
+surface=["libigl>=2.6.3","manifold3d>=4.0"]

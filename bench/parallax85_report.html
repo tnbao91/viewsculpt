@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViewSculpt 85.3 · Kiểm tra hình học</title>
+<style>
+body{margin:24px auto;background:#0f1925;color:#edfafb;max-width:1344px;padding:0 18px;font:16px/1.5 system-ui}h1{font-size:26px;margin-bottom:8px}select,button{color:inherit;border:1px solid #436279;background:#1a2c3c;border-radius:6px;padding:8px;font:inherit;margin:4px 3px}input{width:45%;vertical-align:middle}header{display:flex;text-align:center;font-size:clamp(10px,1.2vw,16px);margin:18px 0 4px}header b{flex:1}img{display:block;width:100%}a,output{color:#75eac4}#metrics{font-size:17px;display:block;margin:12px 0}p,small{color:#bfd0dd}article{max-width:870px;margin:20px auto}details{margin-top:10px}summary,button,select{cursor:pointer}#angles{overflow:auto}#plate{overflow:auto}#plate>div{min-width:720px}
+</style>
+<h1>ViewSculpt 85.3 · Kiểm tra hình học</h1>
+<select id="group" aria-label="Nhóm"></select><button id="prev" aria-label="Trước">←</button><select id="item" aria-label="Mẫu"></select><button id="next" aria-label="Sau">→</button>
+<p id="scope"></p><div id="plate"><div><header id="heads"></header><img id="pic" alt="Ảnh trước, chuẩn, hai lưới và hai bản đồ sai số"></div></div>
+<small>Hình xám ở góc xoay 28°, nghiêng 34°. Cam là sai số độ sâu đến 12 px hoặc hơn. Hồng là vùng lệch đường bao.</small>
+<output id="metrics"></output><output id="local"></output>
+<details><summary>MAE ở từng góc kiểm tra, đơn vị px</summary><div id="angles"></div></details>
+<article id="spin" hidden><label>Xoay <input type="range" id="yaw" min="0" max="18" value="12"> <output id="degree"></output></label>　<a id="glb">Tải GLB</a>
+<header><b>Chuẩn</b><b id="ver">85</b><b>Sai số</b></header><img id="frame" alt="So sánh đồng bộ theo góc xoay"></article>
+<script>
+const rows=ROWS85,$=id=>document.getElementById(id),g=$('group'),item=$('item'),yaw=$('yaw'),fmt=n=>n.toFixed(2),src=s=>'data:image/webp;base64,'+s;
+for(let [k,title] of Object.entries({cpu:'CPU · 9 vật thể Khronos',holdout:'CPU · 6 mẫu độc lập',fresh:'CPU · 7 mẫu kiểm tra độ mượt',archive:'CPU · 8 mẫu lưu trữ',turn:'CPU · 7 mẫu phát triển',model:'85 · CPU và MoGe',blind:'8 mẫu mới độc lập',development:'28 mẫu phát triển',prior:'29 mẫu hồi quy'}))g.add(new Option(title,k));
+function render(){
+ const r=rows[item.value],m=r.group==='model',curved=['cpu','holdout','fresh','turn','archive'].includes(r.group),labels=curved?['85','85.3']:m?['CPU','MoGe']:['84.3','85'],a=r.before,b=r.after;
+ $('scope').innerText=curved?'Dựng thuần CPU từ năm ảnh trực giao. Bản 85.3 thử tiết diện elip khi có bằng chứng từ ảnh trên và hai hướng ngang.':m?'Cùng bản 85, chạy thuần CPU và chạy với dự đoán độ sâu, pháp tuyến MoGe lưu sẵn. Không có khác biệt về điểm hình học giữa CPU 84.3 và CPU 85 trên nhóm này.':'Hai phiên bản chạy thuần CPU với 5 ảnh trực giao. Độ sâu dương là hốc, âm là mặt nổi.';
+ $('heads').innerHTML=['Đầu vào','Chuẩn',...labels,...labels.map(l=>'Sai số '+l)].map(t=>'<b>'+t+'</b>').join('');
+ $('pic').src=src(r.pic);
+ $('metrics').value='12 góc mới  ·  MAE '+fmt(a.depth_mae)+' → '+fmt(b.depth_mae)+' px   ·   IoU '+a.iou.toFixed(3)+' → '+b.iou.toFixed(3)+'   ·   Lệch pháp tuyến '+fmt(a.normal_deg)+'° → '+fmt(b.normal_deg)+'°';
+ $('local').value=curved?'Số lát cắt đã xử lý theo giả thuyết elip  '+(b.selection?.elliptic?.layers||0):m?'Số phần rời của lưới '+a.topology[0]+' → '+b.topology[0]:'Độ sâu cục bộ chuẩn '+fmt(b.truth)+' px   ·   Dựng lại '+fmt(a.depth)+' → '+fmt(b.depth)+' px   ·   '+(Math.abs(b.depth-b.truth)<=2?'Trong ngưỡng 2 px':'Vượt ngưỡng 2 px');
+ $('angles').innerText=[a,b].map((q,i)=>labels[i]+'   '+q.views.map(fmt).join(' / ')).join('\n');
+ $('spin').hidden=!r.frames;
+ if(r.frames){$('ver').innerText=labels[1];$('glb').href=r.tag+'.glb';yaw.oninput=()=>{$('frame').src=src(r.frames[yaw.value]);$('degree').value=(yaw.value*10-90)+'°'};yaw.oninput()}
+}
+function populate(){item.replaceChildren();rows.forEach((r,i)=>{if(r.group===g.value)item.add(new Option(r.tag,i))});if(g.value==='cpu')item.selectedIndex=8;render()}
+g.onchange=populate;item.onchange=render;for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{item.selectedIndex=(item.selectedIndex+step+item.length)%item.length;render()};populate();
+</script></html>

@@ -1,0 +1,59 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViewSculpt · So sánh hình học</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1320px;background:#0c121a;color:#edf3fb;font:15px system-ui;padding:3vw}
+header,.bar,section,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,36px);margin:4px 0 20px;letter-spacing:-.03em}small{color:#69e5c5;font-weight:bold;letter-spacing:.15em}
+button,select{font:inherit;background:#172331;color:inherit;border:1px solid #36485c;border-radius:8px;padding:10px;cursor:pointer}
+select{font-weight:600}button.on,button:hover{color:#081e1f;background:#76e6cc;border-color:transparent}nav{gap:4px}
+.bar{justify-content:space-between;margin-bottom:14px}section{flex-wrap:nowrap;align-items:stretch;gap:1.2vw}
+article{flex:1;min-width:0;background:#151d27;border-radius:12px;overflow:hidden;border:1px solid #253345}
+h2{font-size:16px;padding:18px;margin:0;font-weight:600}article:last-child h2{color:#76e6cc}
+canvas{display:block;width:100%;cursor:zoom-in}dl{margin:12px 18px 18px;display:grid;grid-template-columns:1fr auto;gap:9px;font-size:14px}
+dt,p{color:#a7b9cc}dd{margin:0;font-variant-numeric:tabular-nums}p{line-height:1.55}article p{padding:0 18px;font-size:14px}
+i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}#legend{min-height:25px}
+@media(max-width:760px){section{display:grid;grid-template-columns:1fr 1fr}article:first-child{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr}article:first-child canvas{grid-row:1/3;grid-column:1}dl{margin:6px;display:block;font-size:12px}dd{margin-bottom:6px}h2{font-size:14px;padding:10px}article p{font-size:12px;padding:0 8px}select,button{padding:7px;font-size:13px}}
+</style>
+<header><div><small>VIEWSCULPT &nbsp; / &nbsp; AUDIT 22</small><h1>So sánh hình học</h1></div><select aria-label="Mẫu" id="model"></select></header>
+<div class="bar"><nav><button id="prev" aria-label="Góc trước">←</button><select id="angle" aria-label="Góc nhìn"></select><button id="next" aria-label="Góc sau">→</button><button id="worst" title="Tìm góc mới có IoU thấp nhất ở audit.22">IoU thấp nhất</button></nav>
+<nav id="modes"><button>Ánh sáng</button><button class="on">Đường bao</button><button>Pháp tuyến</button></nav></div>
+<section><article><h2>Mẫu chuẩn</h2><canvas></canvas><p id="note"></p></article>
+<article><h2>audit.21</h2><canvas></canvas><dl></dl></article><article><h2>audit.22</h2><canvas></canvas><dl></dl></article></section>
+<p id="legend"></p><p>Nhấp vào ảnh để phóng to cùng vị trí trên cả ba hình. Nhấp lần nữa để thu nhỏ. Dùng ← → để đổi góc.</p>
+<script>
+const data=/*PAYLOAD*/;
+const $=id=>document.getElementById(id),model=$('model'),angle=$('angle'),buttons=[...document.querySelectorAll('#modes button')],panels=[...document.querySelectorAll('canvas')];
+let pic=null,mode=1,zoom=null;
+const names=['Trước','Trái','Sau','Phải','Trên'];
+for(const key of Object.keys(data))model.add(new Option(key==='stanford-bunny'?'Stanford Bunny':key[0].toUpperCase()+key.slice(1),key));
+data.spot.rows.slice(0,17).forEach((r,i)=>angle.add(new Option(i<5?'Đầu vào · '+names[i]:'Góc mới · '+r.angle.replace(/[()]/g,'').replace(', ','° / ')+'°',i)));
+angle.value='11';
+function render(){
+ if(!pic || !pic.naturalWidth)return;
+ const row=+angle.value,rows=data[model.value].rows;
+ panels.forEach((c,i)=>{
+ c.width=c.height=576;const ctx=c.getContext('2d'),[x,y,size]=zoom||[0,0,192];
+ ctx.imageSmoothingEnabled=!zoom&&mode===0;
+ ctx.drawImage(pic,192*(i?i+mode*2:0)+x,192*row+y,size,size,0,0,c.width,c.height);
+ if(i){const r=rows[(i-1)*17+row];
+ const pairs=[['IoU đường bao',(+r.iou*100).toFixed(3)+'%'],['Sai độ sâu',(+r.depth_mae).toFixed(3)+' px'],['Sai pháp tuyến',(+r.normal_deg).toFixed(3)+'°'],['Thiếu / dư',r.miss+' / '+r.extra+' px']];
+ c.nextElementSibling.innerHTML=pairs.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')}
+ });
+ $('note').textContent=(row<5?'Góc dùng để dựng. ':'Góc chưa dùng để dựng. ')+'Đo toàn ảnh 192 × 192. Sai số độ sâu và pháp tuyến tính trên vùng giao sau khi co biên 2 px.';
+ const chips=mode===2?[['#213950','0°'],['#2aa3a8','5°'],['#fabc4f','10°'],['#fa4951','≥ 20°']]:[];
+ if(mode)chips.push(['#ff5ead','Thiếu'],['#45e6ff','Dư']);
+ $('legend').innerHTML=mode?chips.map(([color,label])=>'<i style="background:'+color+'"></i>'+label).join(' &nbsp;&nbsp; '):'Cùng cách chiếu sáng, đã ẩn màu đỉnh.';
+}
+function load(){zoom=null;const im=new Image();im.onload=()=>{if(im===pic)render()};pic=im;im.src='data:image/png;base64,'+data[model.value].image}
+$('worst').onclick=()=>{
+ const values=data[model.value].rows.slice(22).map(r=>+r.iou);
+ angle.selectedIndex=5+values.indexOf(Math.min(...values));angle.onchange();buttons[1].click()
+};
+model.onchange=load;angle.onchange=()=>{zoom=null;render()};
+function rotate(step){angle.selectedIndex=(angle.selectedIndex+17+step)%17;angle.onchange()}
+$('prev').onclick=()=>rotate(-1);$('next').onclick=()=>rotate(1);
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft'].includes(e.key))rotate(e.key==='ArrowLeft'?-1:1)};
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;buttons.forEach(t=>t.classList.toggle('on',b===t));render()});
+panels.forEach(c=>c.onclick=e=>{const pos=x=>Math.max(0,Math.min(128,Math.round(x/c.clientWidth*192)-32));zoom=zoom?null:[pos(e.offsetX),pos(e.offsetY),64];render()});
+load();
+</script></html>

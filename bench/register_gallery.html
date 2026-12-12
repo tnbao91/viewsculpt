@@ -1,0 +1,28 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViewSculpt · Căn ảnh trực giao</title>
+<style>
+body{background:#111820;color:#f4f6fc;margin:4vw auto;width:92%;max-width:1150px;font:16px/1.5 system-ui}header,nav,main{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}h1{font-size:clamp(20px,3vw,32px);margin:0}a,small{color:#83e4cd}select,button{font:inherit;border:1px solid #40536a;color:inherit;background:#1d2c39;padding:8px;border-radius:8px}button{cursor:pointer}main{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;margin-top:18px}article{background:#202a36;text-align:center;border-radius:12px;padding:12px}img{display:block;width:100%;aspect-ratio:1}p,footer{color:#b8c5d2}b{color:#ff6875}i{color:#34dfed;font-style:normal}nav{margin-top:16px}footer{font-size:14px;margin-top:15px} @media(max-width:650px){main{grid-template-columns:1fr 1fr}article{padding:5px;font-size:13px}article:first-child{grid-column:span 2;width:48%;justify-self:center}select{font-size:14px}}
+</style>
+<header><div><small>VIEWSCULPT　 /　 AUDIT 23</small><h1>Ảnh lệch làm thay đổi hình khối ra sao?</h1></div><a id="file">Mở GLB đã căn</a></header>
+<nav><select id="tag" aria-label="Mẫu"><option value="spot">Spot · lệch 2 ảnh</option><option value="pig">Pig · lệch 1 ảnh</option><option value="lean">Lean · lệch 5 ảnh</option><option value="tortoise">Tortoise · lệch 5 ảnh</option></select>
+<select id="frame" aria-label="Tọa độ"><option>Vị trí khi xuất</option><option>Cùng tâm hộp bao</option></select>
+<button id="prev" aria-label="Góc trước">←</button><select id="angle" aria-label="Góc nhìn"></select><button id="next" aria-label="Góc sau">→</button></nav>
+<nav><label><input type="checkbox" id="mask" checked> Tô vùng <b>thiếu</b> và <i>dư</i> so với mẫu</label></nav>
+<main></main>
+<footer>Điểm cho từng góc ở 192 × 192. Độ sâu tính bằng pixel trên vùng giao đã co biên. Hai bản dựng dùng cùng bộ ảnh lệch. Chế độ cùng tâm chỉ tịnh tiến từng mesh khi đánh giá. Dùng ← → để đổi góc. Ảnh hiển thị hình khối dưới cùng ánh sáng, đã ẩn màu sơn.</footer>
+<script>
+const data=DATASET;
+const el=id=>document.getElementById(id),a=el('angle');
+data.spot[0].forEach(([k],j)=>a.add(new Option((j<5?'Đầu vào · ':'Góc mới · ')+k,j)));
+a.selectedIndex=11;
+function show(){
+const tag=el('tag').value,row=data[tag][el('frame').selectedIndex][a.selectedIndex];
+el('file').href=tag+'.glb';
+document.querySelector('main').innerHTML=['Mẫu gốc','Chưa căn','Tự căn'].map((t,i)=>{
+const item=row[i+1],s=item[2],url=i?item[+el('mask').checked]:item;
+return '<article>'+t+'<img alt="'+t+'" src="'+url+'">'+(i?'<small>IoU '+(s.iou*100).toFixed(2)+'%</small><br>Độ sâu sai '+Number(s.depth_mae).toFixed(2)+' px<br>Pháp tuyến sai '+Number(s.normal_deg).toFixed(2)+'°<br><b>−'+s.missing+'</b>　<i>+'+s.extra+'</i> px':'<small>'+tag+' · '+row[0]+'</small>')+'</article>'}).join('')
+}
+function step(n){a.selectedIndex=(a.selectedIndex+n+17)%17;show()}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+document.onchange=show;document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)};show()
+</script></html>

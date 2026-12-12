@@ -1,0 +1,8 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ViewSculpt · 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f3;font:14px system-ui;color:#172637}header,footer{position:absolute;width:100%;display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;padding:14px;z-index:1}header{top:0}footer{bottom:0}strong{letter-spacing:2px;margin-right:14px}label,select,button{border:1px solid #d5dde4;border-radius:12px;background:#fff;padding:10px 14px;font:inherit;color:inherit;cursor:pointer}button:hover,label:hover,button.on{background:#135655;color:white}#hint{width:100%;text-align:center;color:#435660;font-size:12px}canvas{display:block}input{accent-color:#135655;vertical-align:middle;width:105px}#pick{display:none}@media(max-width:690px){strong{display:none}label,select,button{padding:7px 9px}body{font-size:12px}}
+</style>
+<header><strong>VIEWSculpt</strong><select id="model"></select><label>Mở GLB<input type="file" id="pick" accept=".glb"></label><span id="status"></span></header>
+<footer><button id="front">Trước</button><button id="oblique">37°</button><button id="side">Nghiêng</button><button id="rear">Sau</button><button id="clay">Clay</button><button id="wire">Lưới</button><label>Đèn <input id="light" type="range" min="-180" max="180" value="-40"></label><label>Cắt ngang <input id="slice" type="range" min="-100" max="100" value="100"></label><div id="hint">Kéo để xoay · Cuộn để phóng to · Kéo thả tệp GLB để xem model khác</div></footer>
+<script type="application/json" id="models">__MODELS__</script>
+<script>__JS__</script></html>

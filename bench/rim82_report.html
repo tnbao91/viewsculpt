@@ -1,0 +1,41 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViewSculpt 82.3 · Đo mặt cắt</title>
+<style>
+body{margin:2vw auto;max-width:1150px;padding:0 14px;background:#0f1925;color:#ecf4ff;font:16px system-ui}h1{font-size:25px}select{padding:7px 14px;border-radius:6px;font:inherit}input{width:33%;vertical-align:middle;accent-color:#56ddbd}output{color:#74efce}section{display:flex;text-align:center;margin-top:14px;font-size:clamp(10px,1.4vw,16px)}section b{flex:1}#clip{aspect-ratio:5;overflow:hidden}#strip{width:100%;display:block}article{background:#172637;padding:16px;border-radius:12px}figure{display:flex;align-items:center;margin:0}#front{width:18%}svg{width:82%}small{color:#c2ceda}p{line-height:1.55}strong{margin-right:1em}
+</style>
+<h1>ViewSculpt 82.3 · Hình khối và độ sâu hốc</h1>
+<select id="pick" aria-label="Mẫu"></select> <input type="range" min="0" max="11" value="0" id="angle" aria-label="Góc nhìn"> <output id="cam"></output>
+<section><b>Mẫu chuẩn</b><b>81.3</b><b>82.3</b><b>Sai số 81.3</b><b>Sai số 82.3</b></section>
+<div id="clip"><img id="strip" alt="So sánh hình khối"></div>
+<p><output id="score"></output><br><small>Cam biểu thị sai số độ sâu lớn, hồng là vùng lệch đường bao. Ảnh dùng vật liệu xám để tách riêng hình khối.</small></p>
+<article><b>Ảnh đầu vào và mặt cắt ngang qua tâm bảng</b>
+<figure><img id="front" alt="Ảnh mặt trước"><svg id="plot" viewBox="0 0 820 190"></svg></figure>
+<div id="legend"></div>
+<small>Giá trị dương là hốc lõm, âm là mặt nổi. Độ sâu tính từ vành trên tới vùng giữa. Đồ thị biểu diễn vị trí bề mặt theo trục Z sau khi xoay về chính diện.</small>
+</article>
+<script>
+const rows=DATA_ROWS, cams=CAMERAS, $=id=>document.getElementById(id),pick=$("pick"),slider=$("angle");
+Object.keys(rows).forEach(t=>pick.add(new Option(t,t)));pick.value="Dune";
+function view(){
+ const row=rows[pick.value],i=+slider.value;
+ $("cam").value="Xoay "+cams[i][0]+"° · Nghiêng "+cams[i][1]+"°";
+ $("strip").style.transform="translateY("+(-i*100/12)+"%)";
+ $("score").value="Sai số góc này  "+row.old.angles[i].toFixed(2)+" → "+row.new.angles[i].toFixed(2)+" px   ·   IoU trung bình  "+row.old.iou.toFixed(4)+" → "+row.new.iou.toFixed(4);
+}
+function update(){
+ const row=rows[pick.value];
+ $("strip").src="data:image/webp;base64,"+row.image;$("front").src="data:image/webp;base64,"+row.input;
+ let html="",legend="";
+ const vals=row.depths.flat().filter(x=>x!==null),low=Math.floor(Math.min(...vals)/5)*5,high=Math.ceil(Math.max(...vals)/5)*5;
+ const y=v=>167-147*(v-low)/(high-low);
+ for(let k=low;k<=high;k+=10)html+='<path d="M42 '+y(k)+' H810" stroke="#3a4c63"/><text fill="#becfda" font-size="12" x="2" y="'+(y(k)+4)+'">'+k+' px</text>';
+ row.depths.forEach((vs,i)=>{
+ let path="",op="M";for(let x=0;x<vs.length;x++){if(vs[x]===null){op="M";continue}path+=op+(42+x*4)+" "+y(vs[x])+" ";op="L"}
+ const color=["#ecf4ff","#ff9a69","#50f3c9"][i];
+ html+='<path stroke="'+color+'" stroke-width="'+[5,3,2][i]+'" fill="none" d="'+path+'"/>';
+ legend+='<strong style="color:'+color+'">'+["Mẫu chuẩn","81.3","82.3"][i]+"  "+[row.truth,row.old.depth,row.new.depth][i].toFixed(2)+" px</strong>";
+ });
+ $("plot").innerHTML=html;$("legend").innerHTML=legend;view()
+}
+pick.onchange=update;slider.oninput=view;update()
+</script></html>

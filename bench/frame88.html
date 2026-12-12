@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViewSculpt 88 · Khung dưới ghế</title>
+<style>
+:root{color-scheme:dark}body{margin:0 auto;padding:26px 18px 80px;background:#0f1925;color:#e9f2f9;max-width:1248px;font:16px/1.5 system-ui}
+h1{font-size:clamp(24px,3vw,36px);margin:4px 0}h2{margin:28px 0 10px}p{max-width:940px;margin:8px 0 16px}strong,a,output{color:#78e2c7}a{margin-right:14px}nav,label,.scrub{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button,select{border-radius:6px;background:#203449;border:1px solid #304960;color:white;font:inherit;padding:7px 11px;cursor:pointer}
+button[aria-pressed=true]{background:#71e0c2;color:#0f1925}img{width:100%;display:block}
+.head{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:650;margin-top:18px;padding:7px 0;background:#1b2e42;color:#93d6ff}
+.head span:nth-child(2){color:#ffbf71}.head span:last-child{color:#78e2c7}
+.scrub{background:#192b3e;padding:12px 16px;border-radius:6px}
+input{flex:1;accent-color:#78e2c7;min-width:90px;cursor:pointer}output{min-width:48px;text-align:center}
+table{font-variant-numeric:tabular-nums;white-space:nowrap;width:100%}td,th{border-bottom:1px solid #314559;text-align:left;padding:6px}.scroll{overflow:auto}details{margin-top:18px}summary{cursor:pointer;font-weight:600}
+</style>
+<h1>ViewSculpt 88 · Khung dưới ghế</h1>
+<p>Ở ghế thẳng, sai số độ sâu nhìn từ đáy giảm từ <strong>8,99 xuống 3,51 px</strong>. Khoảng trống giữa các thanh đã rõ hơn. Các thanh ngang còn dày và mặt dưới vẫn có vết sọc.</p>
+<nav>
+<label>Mẫu <select id="model"><option value="0">Ghế thẳng</option><option value="1">Ghế xoay 18°</option></select></label>
+<label>Góc nhìn <select id="pitch"><option value="-26">Từ dưới</option><option value="-90">Đáy</option><option value="0">Ngang</option><option value="34">Từ trên</option></select></label>
+<button id="heat" aria-pressed="false">Bản đồ sai số</button>
+<button id="reset">Đặt lại</button>
+</nav>
+<div class="head"><span>Tham chiếu</span><span>87.3</span><span>88</span></div>
+<img id="stage" width="1248" height="416" style="height:auto" alt="Ba bản dựng cùng hướng nhìn và ánh sáng">
+<div class="scrub"><label for="angle">Xoay</label><button id="prev" aria-label="Giảm góc">−15°</button><input type="range" min="0" max="345" step="15" value="345" id="angle"><button id="next" aria-label="Tăng góc">+15°</button><output id="value"></output></div>
+<p id="caption"></p>
+<a href="bottom.png">So sánh đáy</a><a href="SheenChair-final.glb">Ghế thẳng GLB</a><a href="SheenChairYaw-final.glb">Ghế xoay GLB</a><a href="README.md">Phương pháp</a><a href="scores.json">Dữ liệu</a>
+<h2>Kiểm tra sau đóng gói</h2>
+<p>Ba hướng mới của cùng một mẫu ghế giảm từ 8,83 xuống 3,75 px trung bình. Trong hai cặp ghế tổng hợp, bản mới cải thiện khung rộng, bỏ qua khung hẹp và giữ nguyên cả hai đáy đặc.</p>
+<details><summary>Xem 7 ca mới</summary><img src="validation.png" alt="Các mẫu kiểm tra độc lập"></details>
+<h2>54 ca · 87.3 → 88</h2>
+<p>23 ca giảm sai số độ sâu trung bình, 31 ca giữ nguyên. Cột cuối đếm góc có MAE tăng hơn 0,001 px. Có 17 góc như vậy trong 648 lượt đo. Nhiều ca dùng chung vật thể gốc.</p>
+<div class="scroll"><table><tr><th>Mẫu<th>MAE (px)<th>IoU<th>Lệch pháp tuyến (°)<th>Suy khung<th>Góc xấu đi</tr><!--rows--></table></div>
+<script>
+const get=id=>document.getElementById(id)
+const angle=get('angle'),model=get('model'),pitch=get('pitch'),heat=get('heat')
+function update(){
+ const errors=heat.getAttribute('aria-pressed')==='true'
+ get('stage').src='views/'+[model.value,pitch.value,angle.value,+errors].join('_')+'.webp'
+ get('value').textContent=(+angle.value>180?+angle.value-360:+angle.value)+'°'
+ get('caption').textContent=errors?'Hồng đánh dấu đường bao lệch. Cam càng sáng thì sai số độ sâu càng lớn, bão hòa ở 12 px.':'Kéo thanh trượt hoặc dùng phím mũi tên để xem 24 hướng. Các ảnh được render từ mesh đã xuất, không dùng màu vật liệu.'
+}
+angle.oninput=model.onchange=pitch.onchange=update
+for(const [id,d] of [['prev',-15],['next',15]])get(id).onclick=()=>{angle.value=(+angle.value+d+360)%360;update()}
+heat.onclick=()=>{heat.setAttribute('aria-pressed',heat.getAttribute('aria-pressed')!=='true');update()}
+get('reset').onclick=()=>{angle.value=345;pitch.value=-26;model.value=0;heat.setAttribute('aria-pressed',false);update()}
+update()
+</script></html>

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.egg-info/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+
+# Local benchmark outputs and build artifacts
+/audit/
+/results/
+/dist/
+/before-cavity.txt
+/before-row.txt
+/volume-original.txt
+.DS_Store
+.env
