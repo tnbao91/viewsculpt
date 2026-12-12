@@ -1,0 +1,1 @@
+"""ViewSculpt appearance algorithms."""

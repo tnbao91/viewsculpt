@@ -7,8 +7,9 @@ __pycache__/
 build/
 
 # Local benchmark outputs and build artifacts
-/audit/
-/results/
+/audit
+/results
+/output/
 /dist/
 /before-cavity.txt
 /before-row.txt

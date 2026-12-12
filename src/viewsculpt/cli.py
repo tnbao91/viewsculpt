@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 from . import reconstruct
-from .images import ROT
+from .evaluation.metrics import score
+from .inputs.images import ROT
 from .mesh import Mesh
-from .metrics import score
 
 
 def main(argv=None):
