@@ -76,7 +76,13 @@ def build(references):
             left, top, right, bottom = preview.getchannel("A").getbbox()
             assert abs((right - left) / preview.width - 0.5) < 0.02
             assert abs((bottom - top) / preview.height - 0.5) < 0.02
-        assert (review / "review.html").is_file()
+        sheet = (review / "review.html").read_text()
+        assert sheet.count('alt="Ảnh gốc ') == 1
+        for view in ("front", "left", "back", "right", "top"):
+            assert sheet.count(f'alt="Blender {view}"') == 1
+            with Image.open(review / f"{view}.png") as preview:
+                assert preview.getchannel("A").getbbox()
+        assert (review / "oblique.png").is_file()
         source = review / "scene.blend"
         args = [source]
     before = source.read_bytes()
@@ -87,4 +93,5 @@ def build(references):
     assert report["sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
     assert report["renderer"] == "Metal"
     assert report["triangles"] == 12
+    assert set(report["images"]) == {"front"}
     assert report["images"]["front"]["iou"] == 1

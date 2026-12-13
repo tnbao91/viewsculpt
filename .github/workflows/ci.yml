@@ -26,7 +26,7 @@ jobs:
         run: make check
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: viewer/package-lock.json
       - name: Verify offline viewer and bundled code
@@ -41,8 +41,8 @@ jobs:
             make test-metal
             npm --prefix viewer test
             if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-              bash scripts/install_geometry.sh sculta
-              bash scripts/install_geometry.sh img2threejs
+              export VIEWSCULPT_HOME="$RUNNER_TEMP/managed"
+              viewsculpt install --json
               brew install --cask blender
               make test-exporters
             fi
@@ -56,3 +56,11 @@ jobs:
           python -m venv "$RUNNER_TEMP/smoke"
           "$RUNNER_TEMP/smoke/bin/python" -m pip install dist/*.whl
           "$RUNNER_TEMP/smoke/bin/python" scripts/smoke_wheel.py
+      - name: Save tested distribution and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: viewsculpt-wheel
+          path: |
+            dist/*.whl
+            dist/*.whl.sha256
+          if-no-files-found: error

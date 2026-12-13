@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "viewsculpt"
-version = "0.1.0"
-description = "Read-only evaluation of final GLB geometry with Metal"
+version = "0.2.0"
+description = "Local 3D tool management and read-only GLB evaluation with Metal"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -21,12 +21,16 @@ dev = ["pytest>=8", "ruff>=0.17.7", "build>=1"]
 [project.scripts]
 viewsculpt = "viewsculpt.cli:main"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["viewsculpt", "viewsculpt.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
+"viewsculpt" = ["release/*.json"]
 "viewsculpt.rendering" = ["*.swift"]
 
 [tool.pytest.ini_options]

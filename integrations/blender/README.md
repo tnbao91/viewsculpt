@@ -4,6 +4,8 @@ Agent đang làm việc với bạn dựng scene bằng Python của Blender. Re
 
 ## Quy trình cho Agent
 
+Khi dựng hoặc sửa model từ ảnh, dùng [`$blender-image-to-3d`](../../.agents/skills/blender-image-to-3d/SKILL.md) theo phương án C. Nếu agent không tự nạp skill, đọc trực tiếp file trên. Với scene đã duyệt sẵn, có thể chuyển thẳng đến lệnh xuất.
+
 1. Mở các ảnh PNG đã đặt tên theo vị trí camera. Xác định trục, tỷ lệ, chi tiết đối xứng và các phần không thấy rõ. Nếu có ảnh đối chiếu mâu thuẫn, ghi lại giả định. Dùng ảnh cùng khung trực giao, không tự crop riêng từng ảnh.
 2. Viết script trong thư mục làm việc của asset, ví dụ `output/blender/chair/model.py`. Định nghĩa `build(references)`, nhận từ điển tên góc nhìn và đường dẫn PNG tuyệt đối. Hàm tạo mesh trong scene trống. Dùng Blender +Z hướng lên, mặt trước hướng −Y, khung hình từ −1 đến 1. Tách các bộ phận cần chỉnh sửa, gán vật liệu và UV phù hợp. Chỉ tạo đối tượng thuộc asset.
 3. Chạy lệnh review dưới đây với thư mục phiên bản mới. Mở `review.html` để đối chiếu từng PNG với ảnh cùng tên, kiểm tra thêm `oblique.png` để phát hiện sai chiều sâu. Sửa script và chạy lại nếu cần. Đừng dùng điểm ViewSculpt để điều khiển vòng lặp.
@@ -19,6 +21,8 @@ export BLENDER_BIN="${BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blen
   -P integrations/blender/review.py -- work/images \
   work/model.py output/blender/demo-v1
 ```
+
+Trang review ghép từng ảnh gốc với render cùng góc. Blender luôn render trước, trái, sau, phải, trên và góc xiên. Góc đáy được thêm khi có `bottom.png`. Các góc trực giao thiếu ảnh gốc nằm ở phần kiểm tra bổ sung. Giữ riêng thư mục ảnh gốc khi chạy `./generate blender`.
 
 Review dùng Cycles với GPU Metal, tắt thiết bị CPU. Thiếu Metal thì dừng. Lần đầu Blender có thể cần vài phút biên dịch shader. Camera trực giao và đèn xem thử được thêm sau khi lưu scene. Output cần là thư mục mới. Nếu render lỗi giữa chừng, chỉ dùng bản đã có đủ ảnh và đã được duyệt.
 

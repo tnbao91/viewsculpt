@@ -1,0 +1,2 @@
+recursive-include .agents/skills/blender-image-to-3d *.md *.yaml
+recursive-include integrations *.py *.md *.cjs *.sh

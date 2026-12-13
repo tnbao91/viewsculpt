@@ -68,7 +68,11 @@ def main(images, script, destination):
         if obj not in visible:
             obj.hide_render = True
     scene.world = bpy.data.worlds.new("Studio")
-    scene.world.color = (0.45, 0.45, 0.45)
+    # Uniform fill keeps the rear and side checks readable behind the key light.
+    if not scene.world.node_tree:
+        scene.world.use_nodes = True
+    background = scene.world.node_tree.nodes.get("Background")
+    background.inputs["Color"].default_value = (0.45, 0.45, 0.45, 1)
     bpy.ops.object.light_add(type="AREA", location=(-2, -3, 4))
     light = bpy.context.object
     light.data.energy = 450
@@ -79,7 +83,9 @@ def main(images, script, destination):
     camera = scene.camera = bpy.context.object
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = 2
-    for name in [*refs, "oblique"]:
+    for name in CAMERAS:
+        if name == "bottom" and name not in refs:
+            continue
         camera.location = Vector(CAMERAS[name]).normalized() * 4
         camera.rotation_euler = (-camera.location).to_track_quat("-Z", "Y").to_euler()
         if name in ("top", "bottom"):

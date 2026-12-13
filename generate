@@ -53,6 +53,7 @@ def require_command(command):
 
 def preflight(args):
     from viewsculpt.evaluation.observer import read_mesh
+    from viewsculpt.manager import default_home
     from viewsculpt.views import load_views, named_images
 
     if os.path.lexists(args.report):
@@ -80,7 +81,13 @@ def preflight(args):
     args.cli = cli if cli.exists() else "viewsculpt"
     require_command(args.cli)
     require_command("swiftc")
-    providers = Path(os.getenv("VIEWSCULPT_PROVIDERS_DIR", ROOT / ".runtime/providers"))
+    managed = default_home() / "current/providers"
+    fallback = managed if managed.is_dir() else ROOT / ".runtime/providers"
+    providers = Path(os.getenv("VIEWSCULPT_PROVIDERS_DIR", fallback))
+    args.provider_env = {
+        **os.environ,
+        "VIEWSCULPT_PROVIDERS_DIR": str(providers.absolute()),
+    }
     if args.provider == "blender":
         require_command(args.binary)
     elif args.provider == "sculta":
@@ -94,7 +101,7 @@ def preflight(args):
                 providers / "three-export/node_modules" / name / "package.json"
             ).is_file():
                 raise ValueError(
-                    f"Missing {name}. Run bash scripts/install_geometry.sh img2threejs"
+                    f"Missing {name}. Run viewsculpt repair or check VIEWSCULPT_PROVIDERS_DIR"
                 )
         if sys.platform == "darwin":
             require_command(
@@ -124,9 +131,13 @@ def export(args):
             ]
         )
     if args.provider == "sculta":
-        return subprocess.run(["bash", TOOLS / "sculta/export.sh", args.script, output])
+        return subprocess.run(
+            ["bash", TOOLS / "sculta/export.sh", args.script, output],
+            env=args.provider_env,
+        )
     return subprocess.run(
-        ["node", TOOLS / "img2threejs/export.cjs", args.factory, args.function, output]
+        ["node", TOOLS / "img2threejs/export.cjs", args.factory, args.function, output],
+        env=args.provider_env,
     )
 
 

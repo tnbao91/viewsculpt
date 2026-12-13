@@ -17,6 +17,20 @@ def write_sheet(refs, folder):
             f'<section><h2>{name}</h2><div><img alt="Ảnh gốc {name}" src="{png(reference)}">'
             f'<img alt="Blender {name}" src="{png(rendered)}"></div></section>'
         )
+    extra = []
+    for name in ("front", "left", "back", "right", "top"):
+        rendered = folder / f"{name}.png"
+        if name not in refs and rendered.is_file():
+            extra.append(
+                f'<article><h2>{name}</h2><img alt="Blender {name}" src="{png(rendered)}"></article>'
+            )
+    checks = ""
+    if extra:
+        checks = (
+            "<h2>Góc kiểm tra bổ sung</h2>"
+            "<p>Các góc dưới đây chỉ có bản render, chưa có ảnh gốc để đối chiếu.</p>"
+            f"<div>{''.join(extra)}</div>"
+        )
     oblique = png(folder / "oblique.png")
     html = f"""<!doctype html><html lang="vi"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,8 +45,8 @@ p{{color:#bdc6d3;line-height:1.6}} section{{margin-bottom:26px}}
 </style><header><article><h1>Duyệt hình học</h1>
 <p>So sánh đường bao, tỷ lệ và chi tiết ở cùng góc nhìn. Ánh sáng giữa hai cột có thể khác nhau.</p>
 </article><img alt="Góc xiên" src="{oblique}"></header>
-<nav><strong>Ảnh gốc</strong><strong>Blender · Metal</strong></nav>
-{"".join(rows)}</html>"""
+<main><nav><strong>Ảnh gốc</strong><strong>Blender · Metal</strong></nav>
+{"".join(rows)}</main>{checks}</html>"""
     with (folder / "review.html").open("x", encoding="utf-8") as stream:
         stream.write(html)
 

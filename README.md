@@ -1,18 +1,36 @@
 # ViewSculpt
 
-Mỗi lần chạy, người dùng chọn **một** công cụ tạo model. Sau khi công cụ đó xuất xong GLB, trình chạy `./generate` tự gọi ViewSculpt trong tiến trình riêng và lưu báo cáo cạnh GLB. ViewSculpt chỉ đọc file cuối và dữ liệu đối chiếu. Điểm thấp không kích hoạt sửa mesh hay chạy công cụ khác.
+Mỗi lần chạy, người dùng chọn **một** công cụ tạo model. Sau khi công cụ đó xuất xong GLB, trình chạy `./generate` tự gọi ViewSculpt trong tiến trình riêng và lưu báo cáo cạnh GLB. Bộ đánh giá ViewSculpt chỉ đọc file cuối và dữ liệu đối chiếu. Điểm thấp không kích hoạt sửa mesh hay chạy công cụ khác.
 
 ## Cài trên Mac Apple Silicon
 
-Dùng Python 3.12 và uv. Để đối chiếu hình ảnh cần Swift và Metal. Cài riêng công cụ đã chọn theo một trong ba mục dưới đây.
+Dùng Python 3.12 và uv. Để đối chiếu hình ảnh cần Swift và Metal. Nếu chỉ chấm GLB, bỏ qua hai lệnh cuối. Để cài bộ dựng hình cần Node.js 24, npm, curl và tar. Cài Blender riêng hoặc đặt `BLENDER_BIN` trỏ tới file thực thi. Trình xuất Three.js trong repo dùng Chrome.
 
 ```sh
 uv venv --python 3.12
 source env.sh
 uv pip install -e .
+viewsculpt install
+viewsculpt status --json
 ```
 
-Các bộ cài lưu Sculta, img2threejs và three-export trong `.runtime/providers/` tại gốc repo. Git bỏ qua thư mục này. Có thể đặt `VIEWSCULPT_PROVIDERS_DIR` trước khi cài để đổi nơi lưu. Chỉ chấm GLB bằng ViewSculpt thì không cần cài các công cụ tạo model.
+## Quản lý bản cài
+
+Wheel ViewSculpt chứa bộ đánh giá, trình quản lý, công cụ tích hợp, Blender Skill và [manifest phiên bản](src/viewsculpt/release/manifest.json). Mỗi lần phát hành dùng một số phiên bản mới. Hai tệp lock cùng thư mục khóa phiên bản và mã kiểm tra các gói npm. ViewSculpt tải các gói và skill còn lại trong lúc cài. Việc kiểm tra trạng thái chạy offline.
+
+| Lệnh | Tác dụng |
+| --- | --- |
+| `viewsculpt install` | Cài lần đầu. Giữ nguyên bản đã có. |
+| `viewsculpt status --json` | Xem phiên bản đã cài, phiên bản wheel đang chạy và trạng thái từng thành phần. |
+| `viewsculpt update` | Cài bản mới hơn từ wheel đang chạy. Nếu chưa có bản cài thì khởi tạo. |
+| `viewsculpt repair` | Tạo lại bộ công cụ từ wheel đang chạy, kể cả khi cùng phiên bản. |
+| `viewsculpt uninstall` | Gỡ bộ công cụ đang quản lý. Giữ Blender, môi trường Python, dữ liệu dự án và các bản cài thủ công. |
+
+Mặc định dùng `~/.local/share/viewsculpt`. Có thể đặt `VIEWSCULPT_HOME` hoặc truyền `--home PATH` sau tên lệnh. Để gọi `./generate` với cùng bản cài, đặt `VIEWSCULPT_HOME` tương ứng. `VIEWSCULPT_PROVIDERS_DIR` chỉ định thư mục provider thủ công và được ưu tiên khi xuất. Khi chưa có bản quản lý, repo vẫn đọc được `.runtime/providers` cũ.
+
+**Cập nhật độc lập.** Thay wheel bằng bản phát hành tin cậy mới hơn trong môi trường Python rồi chạy `viewsculpt update`. Ví dụ với một wheel đã xác minh, dùng `uv pip install --upgrade /path/to/viewsculpt-X.Y.Z-py3-none-any.whl`. Phiên bản khả dụng lấy từ wheel được cung cấp. CLI không tìm phiên bản mới trên mạng. Nếu tải, xác minh hoặc chạy thử công cụ thất bại trước khi kích hoạt, liên kết `current` tiếp tục trỏ tới bản cũ. Khi dùng CLI độc lập, việc thay wheel Python do trình cài Python quản lý riêng.
+
+**Ứng dụng tích hợp.** Xác minh SHA-256 từ nguồn tin cậy trước khi giải nén wheel vào thư mục tạm riêng. Gọi `python -I -S /path/to/viewsculpt/manager.py status --home PATH --json` hoặc thay `status` bằng thao tác trong bảng. Dùng cùng thư mục cho các thao tác. Kết quả JSON schema 1 có `ok`, `installed`, `ready`, `version`, `availableVersion`, `updateAvailable` và `components`. Lỗi thao tác trả mã khác 0 cùng `ok=false` và `error`. Thiếu Blender có thể khiến `ready=false` dù cài thành công. Trạng thái này kiểm tra tệp, phiên bản và công cụ hệ thống. Ứng dụng vẫn cần kiểm tra sandbox, quyền chạy và khả năng import thư viện Python của mình.
 
 ## Chuẩn bị đầu vào
 
@@ -25,18 +43,16 @@ Trước khi xuất, trình chạy kiểm tra ảnh, nguồn, GLB tham chiếu n
 ### Sculta
 
 ```sh
-bash scripts/install_geometry.sh sculta
 ./generate sculta work/images work/model.sculta output/sculta/model.glb
 ```
 
-Cần Node.js và npm. Với vật thể mới, agent phân tích ảnh và viết Sculta-Pipe theo [hướng dẫn Sculta](https://github.com/wrong-nebula/sculta) đã cài tại `$VIEWSCULPT_PROVIDERS_DIR/sculta/SKILL.md`. Dùng kiểm tra và critique của Sculta trong lúc dựng. Chỉ truyền script cuối cho lệnh trên.
+Cần Node.js và npm. Với vật thể mới, agent phân tích ảnh và viết Sculta-Pipe theo [hướng dẫn Sculta](https://github.com/wrong-nebula/sculta) đã cài tại `current/providers/sculta/SKILL.md` trong thư mục quản lý. Dùng kiểm tra và critique của Sculta trong lúc dựng. Chỉ truyền script cuối cho lệnh trên.
 
 ### img2threejs
 
 Cần Node.js, npm và Google Chrome cho bước chuyển factory Three.js thành GLB. Dùng [quy trình agent của img2threejs](https://github.com/img2threejs/img2threejs/blob/fe2b55080d5413cfd7adfa46168e8afca69e493a/SKILL.md) với profile local `procedural-generic`.
 
 ```sh
-bash scripts/install_geometry.sh img2threejs
 repo="$PWD"
 forge="$repo/integrations/img2threejs/forge.sh"
 mkdir -p "$repo/output/img2threejs/model"
@@ -57,7 +73,7 @@ Chạy từ thư mục chứa các texture mà factory tham chiếu bằng URL t
 
 ### Blender Agent
 
-Dùng [quy trình dựng và duyệt trong Blender](integrations/blender/README.md). Agent xem các ảnh, viết script Python, dựng scene và xem các bản render bằng Cycles Metal trước khi chọn file `.blend`. Nếu đã có scene được duyệt, xuất trực tiếp bằng lệnh sau.
+Khi dựng từ ảnh, dùng skill [`$blender-image-to-3d`](.agents/skills/blender-image-to-3d/SKILL.md) của repo theo phương án C. Xem [lệnh dựng và duyệt trong Blender](integrations/blender/README.md). Agent xem các ảnh, viết script Python, dựng scene và xem các bản render bằng Cycles Metal trước khi chọn file `.blend`. Nếu đã có scene được duyệt, xuất trực tiếp bằng lệnh sau.
 
 ```sh
 ./generate blender work/images work/scene.blend output/blender/model.glb
@@ -109,4 +125,4 @@ make test-exporters
 make wheel
 ```
 
-`make check` chạy lint và test không cần GPU. `make test-metal` chạy đối chiếu ảnh và GLB trên máy Mac có Swift và Metal. `make test-exporters` dùng cả ba công cụ đã cài, Chrome và Blender với Cycles Metal. Bộ test tạo nguồn đơn giản và chạy từng công cụ riêng. Wheel trong `dist/` cung cấp CLI và API Python để đánh giá. Trình chạy, ba tích hợp và [viewer](viewer/README.md) nằm trong repo. Xem [luồng và cách tính điểm](ARCHITECTURE.md).
+`make check` chạy lint và test không cần GPU. `make test-metal` chạy đối chiếu ảnh và GLB trên máy Mac có Swift và Metal. `make test-exporters` dùng cả ba công cụ đã cài, Chrome và Blender với Cycles Metal. Bộ test tạo nguồn đơn giản và chạy từng công cụ riêng. Wheel trong `dist/` cung cấp CLI quản lý, API đánh giá và tài nguyên tích hợp. Trình chạy `./generate` và [viewer](viewer/README.md) nằm trong repo. Xem [luồng và cách tính điểm](ARCHITECTURE.md).

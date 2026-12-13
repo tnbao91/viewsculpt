@@ -5,6 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from . import manager
 from .evaluation.observer import evaluate
 from .views import named_images
 
@@ -12,6 +13,8 @@ from .views import named_images
 def main(argv=None):
     p = argparse.ArgumentParser(prog="viewsculpt")
     sub = p.add_subparsers(dest="action", required=True)
+    for action in manager.ACTIONS:
+        manager.options(sub.add_parser(action, allow_abbrev=False))
     ev = sub.add_parser(
         "evaluate",
         help="Measure one finished GLB",
@@ -39,6 +42,8 @@ def main(argv=None):
     check.add_argument("--size", type=int, default=256)
     check.add_argument("--angles", nargs="+", default=["front", "left", "back", "37"])
     a = p.parse_args(argv)
+    if a.action in manager.ACTIONS:
+        return manager.execute(a)
     try:
         if a.action == "compare":
             report = evaluate(

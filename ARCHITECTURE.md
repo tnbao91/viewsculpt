@@ -49,3 +49,10 @@ Dùng PNG vuông cùng kích thước, từ 16 đến 2048 pixel. Ưu tiên ản
 2. Với từng ảnh, đo IoU, pixel thừa và thiếu, phân vị 95 của khoảng cách đường biên hai chiều. Nếu mesh nằm ngoài khung thì IoU bằng 0 và sai số biên bằng chiều rộng ảnh. Đo thêm sai số sáng tối và F1 chi tiết khi đủ dữ liệu. Đây là chỉ báo gián tiếp về bề mặt.
 3. Dùng front, left, back và right để tính `score = 0.75 × mean_iou + 0.25 × min_iou − edge_p95_px / size`. Sai số biên là trung bình các góc. Khi đủ bốn góc, `silhouette_passed` yêu cầu trung bình ≥ 0,97 và thấp nhất ≥ 0,95. Top và bottom được báo riêng. Nếu thiếu góc, chỉ tính trên các góc ngang có sẵn hoặc các ảnh còn lại khi không có góc ngang. Trạng thái đạt khi ấy là `null`.
 4. Khi có GLB tham chiếu, `--angles` chọn góc so sánh bổ sung, mặc định 37°. Đối chiếu đường bao, chiều sâu và pháp tuyến trên phần nhìn thấy. Không có vùng chung thì ghi `no_overlap`. Điểm đường bao không chứng minh chi tiết 3D chính xác.
+
+
+## Quản lý runtime
+
+Wheel cung cấp `viewsculpt/manager.py` chạy độc lập với thư viện chuẩn Python. Ứng dụng chủ xác minh wheel, chọn thư mục riêng và giữ khóa sử dụng trong lúc chạy tác vụ dựng hình. Mọi thao tác ghi của manager lấy khóa `.viewsculpt.lock`. Mỗi lần cài tạo một thư mục mới bên cạnh bản cũ, kiểm tra mã băm, chạy thử các gói rồi thay liên kết tương đối `current` bằng `os.replace`. Chỉ dọn bản cũ do manager đánh dấu sở hữu sau khi kích hoạt. Không ghi tác phẩm vào các thư mục phiên bản.
+
+Trạng thái thiết lập độc lập với điểm hình học. Một lần cài có thể chuẩn bị nhiều công cụ. Mỗi lần dựng vẫn dùng đúng công cụ đã chọn. Blender là phần mềm ngoài, cài đặt chỉ cung cấp skill và các script review, export. Các thao tác quản lý không gọi agent, không gửi ảnh và không thay đổi cấu hình sandbox của ứng dụng chủ.

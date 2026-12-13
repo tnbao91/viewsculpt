@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
         "ARCHITECTURE.md",
         "viewer/README.md",
         "integrations/blender/README.md",
+        ".agents/skills/blender-image-to-3d/SKILL.md",
     ],
 )
 def test_document_links(doc):

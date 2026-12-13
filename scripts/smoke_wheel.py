@@ -22,6 +22,25 @@ if files != {"__init__.py", "metal.py", "Geometry.swift"}:
 with tempfile.TemporaryDirectory() as tmp:
     target = Path(tmp) / "test.glb"
     cli = Path(sys.executable).parent / "viewsculpt"
+    home = Path(tmp) / "empty"
+    for launcher in ([cli], [sys.executable, "-I", "-S", package / "manager.py"]):
+        state = json.loads(
+            subprocess.check_output(
+                [*launcher, "status", "--home", home, "--json"], cwd=tmp, text=True
+            )
+        )
+        assert state["ok"] and not state["installed"] and not home.exists()
+        assert state["schema"] == 1 and state["availableVersion"]
+    for resource in (
+        ".agents/skills/blender-image-to-3d/SKILL.md",
+        "integrations/blender/review.py",
+        "integrations/blender/export.py",
+        "integrations/sculta/export.sh",
+        "integrations/img2threejs/export.cjs",
+        "sculta.lock.json",
+        "three-export.lock.json",
+    ):
+        assert (package / "release" / resource).is_file(), resource
     assert viewsculpt.__all__ == ["evaluate"]
     for args in (
         ["build"],

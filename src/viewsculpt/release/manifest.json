@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "0.2.0",
+  "blender": {"runtime": "external", "skill": "blender-image-to-3d"},
+  "sculta": {
+    "lock": "sculta.lock.json",
+    "skill": "https://raw.githubusercontent.com/wrong-nebula/sculta/837361a985f43249777c91a2c88776344735c15d/SKILL.md",
+    "sha256": "29b45e58aa73bebe97b0c96e725e5e3f7d98b85e82de0e58988a85c6abb9a017"
+  },
+  "img2threejs": {
+    "lock": "three-export.lock.json",
+    "revision": "fe2b55080d5413cfd7adfa46168e8afca69e493a",
+    "sha256": "1073a6e00486b93ba21c538e83a803e583cf72daae5dd95a66dd23713eac7742"
+  }
+}
