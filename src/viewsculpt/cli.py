@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from .evaluation.observer import evaluate
-from .views import ROT
+from .views import named_images
 
 
 def main(argv=None):
@@ -50,15 +50,7 @@ def main(argv=None):
         else:
             if a.output and (a.output.suffix.lower() != ".json" or a.output.exists()):
                 p.error("Choose a new .json report path")
-            images = {}
-            if a.images:
-                images = {
-                    k: a.images / f"{k}.png"
-                    for k in ROT
-                    if (a.images / f"{k}.png").is_file()
-                }
-                if not images:
-                    p.error("No named reference PNGs found")
+            images = named_images(a.images) if a.images else {}
             report = evaluate(
                 a.file,
                 images=images,

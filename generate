@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,23 +12,20 @@ ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "integrations"
 
 
-MV_OPTIONS = ("steps", "resolution", "chunks", "seed")
-
-
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--reference", type=Path, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="provider", required=True)
-    mv = sub.add_parser(
-        "2mv", help="Generate from four camera views", allow_abbrev=False
-    )
     sculta = sub.add_parser(
         "sculta", help="Export a finished Sculta-Pipe script", allow_abbrev=False
     )
     three = sub.add_parser(
         "img2threejs", help="Export a reviewed Three.js factory", allow_abbrev=False
     )
-    for cmd in (mv, sculta, three):
+    blender = sub.add_parser(
+        "blender", help="Export a reviewed Blender scene", allow_abbrev=False
+    )
+    for cmd in (sculta, three, blender):
         cmd.add_argument("images", type=Path, help="Reference PNG directory")
         cmd.add_argument(
             "--reference",
@@ -35,56 +33,100 @@ def parse_args():
             default=argparse.SUPPRESS,
             help="Reference GLB for evaluation",
         )
+    blender.add_argument("scene", type=Path, help="Approved .blend file")
     sculta.add_argument("script", type=Path)
     three.add_argument("factory", type=Path)
     three.add_argument("function")
-    mv.add_argument(
-        "--device",
-        choices=("mps", "cuda"),
-        default="mps" if sys.platform == "darwin" else "cuda",
-    )
-    for option in MV_OPTIONS:
-        mv.add_argument("--" + option, type=int)
-    for cmd in (mv, sculta, three):
+    for cmd in (sculta, three, blender):
         cmd.add_argument("output", type=Path, help="New final .glb")
     args = parser.parse_args()
     if args.output.suffix != ".glb" or os.path.lexists(args.output):
         parser.error("Choose a new .glb output")
+    args.report = args.output.with_suffix(".viewsculpt.json")
     return args
+
+
+def require_command(command):
+    if not shutil.which(str(command)):
+        raise ValueError(f"Missing executable: {command}")
+
+
+def preflight(args):
+    from viewsculpt.evaluation.observer import read_mesh
+    from viewsculpt.views import load_views, named_images
+
+    if os.path.lexists(args.report):
+        raise ValueError(f"Report already exists: {args.report}")
+    if args.provider == "blender":
+        if (
+            args.scene.suffix.lower() != ".blend"
+            or not args.scene.is_file()
+            or not args.scene.stat().st_size
+        ):
+            raise ValueError("Choose an existing .blend scene")
+        args.binary = os.getenv("BLENDER_BIN") or shutil.which("blender")
+        if not args.binary and sys.platform == "darwin":
+            args.binary = "/Applications/Blender.app/Contents/MacOS/Blender"
+        args.binary = args.binary or "blender"
+    else:
+        source = args.script if args.provider == "sculta" else args.factory
+        if not source.is_file() or not source.stat().st_size:
+            raise ValueError(f"Missing or empty source: {source}")
+
+    load_views(named_images(args.images))
+    if args.reference:
+        read_mesh(args.reference)
+    cli = ROOT / ".venv/bin/viewsculpt"
+    args.cli = cli if cli.exists() else "viewsculpt"
+    require_command(args.cli)
+    require_command("swiftc")
+    providers = Path(os.getenv("VIEWSCULPT_PROVIDERS_DIR", ROOT / ".runtime/providers"))
+    if args.provider == "blender":
+        require_command(args.binary)
+    elif args.provider == "sculta":
+        require_command("bash")
+        require_command("node")
+        require_command(providers / "sculta/node_modules/.bin/sculta")
+    else:
+        require_command("node")
+        for name in ("esbuild", "three", "playwright-core"):
+            if not (
+                providers / "three-export/node_modules" / name / "package.json"
+            ).is_file():
+                raise ValueError(
+                    f"Missing {name}. Run bash scripts/install_geometry.sh img2threejs"
+                )
+        if sys.platform == "darwin":
+            require_command(
+                "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+            )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    if not os.access(args.output.parent, os.W_OK):
+        raise ValueError(f"Output folder is not writable: {args.output.parent}")
 
 
 def export(args):
     output = args.output
-    if args.provider == "sculta":
-        return subprocess.run(["bash", TOOLS / "sculta/export.sh", args.script, output])
-    if args.provider == "img2threejs":
+    if args.provider == "blender":
         return subprocess.run(
             [
-                "node",
-                TOOLS / "img2threejs/export.cjs",
-                args.factory,
-                args.function,
-                output,
+                args.binary,
+                "--background",
+                "--factory-startup",
+                "--disable-autoexec",
+                "--python-exit-code",
+                "1",
+                "--python",
+                TOOLS / "blender/export.py",
+                "--",
+                args.scene.resolve(),
+                output.absolute(),
             ]
         )
-    model = Path(os.environ.get("VIEWSCULPT_2MV_DIR", ROOT / ".runtime/models/2mv"))
-    command = [
-        model / "env/bin/python",
-        "-I",
-        TOOLS / "2mv/generate.py",
-        args.images,
-        output,
-        "--model-dir",
-        model,
-        "--device",
-        args.device,
-    ]
-    for name in MV_OPTIONS:
-        value = getattr(args, name)
-        if value is not None:
-            command.extend(["--" + name, str(value)])
+    if args.provider == "sculta":
+        return subprocess.run(["bash", TOOLS / "sculta/export.sh", args.script, output])
     return subprocess.run(
-        command, env=dict(os.environ, PYTORCH_ENABLE_MPS_FALLBACK="0")
+        ["node", TOOLS / "img2threejs/export.cjs", args.factory, args.function, output]
     )
 
 
@@ -92,18 +134,18 @@ def main():
     args = parse_args()
     output = args.output
     try:
+        preflight(args)
         result = export(args)
-    except OSError as exc:
+    except (OSError, ValueError, ImportError) as exc:
         raise SystemExit(str(exc)) from exc
     if result.returncode:
         return result.returncode
     if not output.is_file() or not output.stat().st_size:
         raise SystemExit("Generator did not export a GLB")
     print(f"Generated {output}", flush=True)
-    report = output.with_suffix(".viewsculpt.json")
-    cli = ROOT / ".venv/bin/viewsculpt"
+    report = args.report
     check = [
-        cli if cli.exists() else "viewsculpt",
+        args.cli,
         "evaluate",
         output,
         "--images",
@@ -127,4 +169,7 @@ def main():
 
 
 if __name__ == "__main__":
+    python = ROOT / ".venv/bin/python"
+    if python.exists() and Path(sys.prefix).resolve() != python.parent.parent.resolve():
+        os.execv(python, [str(python), str(Path(__file__).resolve()), *sys.argv[1:]])
     sys.exit(main())

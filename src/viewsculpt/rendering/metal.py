@@ -37,9 +37,14 @@ def render(process, mesh, angle, size):
     data = np.hstack(
         (mesh.vertices @ matrix, normals(mesh.vertices, mesh.faces) @ matrix)
     )
-    process.stdin.write(struct.pack("<II", len(data), mesh.faces.size))
+    double = mesh.face_attributes["double_sided"]
+    faces = mesh.faces
+    single_count = int(len(faces) - double.sum())
+    if 0 < single_count < len(faces):
+        faces = np.concatenate((faces[~double], faces[double]))
+    process.stdin.write(struct.pack("<III", len(data), faces.size, single_count * 3))
     process.stdin.write(data.astype("<f4").tobytes())
-    process.stdin.write(mesh.faces.astype("<u4").tobytes())
+    process.stdin.write(faces.astype("<u4").tobytes())
     process.stdin.flush()
     raw = process.stdout.read(size * size * 16)
     if len(raw) != size * size * 16:

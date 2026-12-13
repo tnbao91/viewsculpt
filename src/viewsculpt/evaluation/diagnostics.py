@@ -1,20 +1,13 @@
-"""Independent checks of interior features, apparent shading and measured depth."""
+"""Independent checks of interior features and apparent shading."""
 
 import numpy as np
 from scipy import ndimage as nd
 
 
-def surface_checks(rgb, mask, z, normal, depth=None):
+def surface_checks(rgb, mask, z, normal):
     """Image-space diagnostics. Shading is only a proxy under unknown lighting."""
     ok = mask & np.isfinite(z)
     report = dict(relative_depth_mae_px=None, shading_mae=None, feature_f1=None)
-    if depth is not None:
-        valid = ok & np.isfinite(depth)
-        if valid.any():
-            diff = z[valid] - depth[valid]
-            report["relative_depth_mae_px"] = float(
-                np.mean(abs(diff - np.median(diff)))
-            )
     if normal is None:
         return report
     interior = nd.binary_erosion(ok, iterations=3)

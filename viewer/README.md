@@ -2,10 +2,10 @@
 
 Mở `index.html` trực tiếp bằng trình duyệt hỗ trợ WebGL 2. Có thể chọn hoặc kéo thả một GLB tự chứa. Trình xem không tải texture từ mạng.
 
-Chạy từ gốc repo để tạo một file HTML offline có sẵn model. File đầu ra phải có tên mới.
+Chạy từ gốc repo để tạo một file HTML offline có sẵn model. Thay `work/model.glb` bằng GLB của bạn và chọn tên đầu ra mới.
 
 ```sh
-python viewer/pack.py tests/fixtures/otter/source.glb -o output/benchmarks/otter.html
+python viewer/pack.py work/model.glb -o output/viewer/model.html
 ```
 
 ## Phát triển
@@ -18,4 +18,4 @@ npm --prefix viewer run build
 npm --prefix viewer test
 ```
 
-Kiểm thử dùng Chrome đã cài trên máy, GPU và Python 3. Trên macOS, trình duyệt thử nghiệm chạy với Metal. Giấy phép Three.js nằm trong [THREE-LICENSE.txt](THREE-LICENSE.txt).
+Kiểm thử tạo GLB tạm bằng Python và trimesh trong môi trường của repo. Dùng Chrome đã cài trên máy và GPU. Chạy `npm --prefix viewer test -- --pack-only` để chỉ kiểm tra đóng gói trên máy thiếu GPU. Trên macOS, trình duyệt thử nghiệm chạy với Metal. Giấy phép Three.js nằm trong [THREE-LICENSE.txt](THREE-LICENSE.txt).

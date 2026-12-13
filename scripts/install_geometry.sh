@@ -11,7 +11,7 @@ case "${1:-}" in
 esac
 tmp=$(mktemp -d ./install.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
-if [[ "${1:-}" != sculta ]]; then
+if [[ "$1" == img2threejs ]]; then
   revision=fe2b55080d5413cfd7adfa46168e8afca69e493a
   if [[ -e img2threejs ]]; then
     if [[ ! -f img2threejs/forge/next.py || "$(cat img2threejs/.revision 2>/dev/null)" != "$revision" ]]; then
@@ -28,8 +28,7 @@ if [[ "${1:-}" != sculta ]]; then
     mv "$tmp/source" img2threejs
   fi
   npm install --prefix "$PWD/three-export" --no-fund --no-audit --ignore-scripts --save-exact three@0.187.0 esbuild@0.28.2 playwright-core@1.66.0
-fi
-if [[ "${1:-}" != img2threejs ]]; then
+else
   npm install --prefix "$PWD/sculta" --ignore-scripts --no-audit --no-fund --save-exact sculta-3d@0.4.6
   curl -fsSL --retry 3 https://raw.githubusercontent.com/wrong-nebula/sculta/837361a985f43249777c91a2c88776344735c15d/SKILL.md -o "$tmp/SKILL.md"
   echo "29b45e58aa73bebe97b0c96e725e5e3f7d98b85e82de0e58988a85c6abb9a017  $tmp/SKILL.md" | shasum -a 256 -c -

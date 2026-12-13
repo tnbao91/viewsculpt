@@ -1,5 +1,0 @@
-libigl==2.6.3
-pymeshlab==2025.7.post1
-# Initial comparison only
-meshoptimizer==0.2.30a0
-fast-simplification==0.2.0

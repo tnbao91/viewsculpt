@@ -30,16 +30,10 @@ def _rgba(image):
     return np.asarray(image.convert("RGBA"))
 
 
-def load(image, mask=None):
+def load(image):
     arr = _rgba(image)
     rgb = arr[:, :, :3].copy()
-    if mask is not None:
-        if isinstance(mask, (str, Path)):
-            mask = Image.open(mask).convert("L")
-        m = np.asarray(mask) > 0
-        if m.shape != arr.shape[:2]:
-            raise ValueError("Mask dimensions must match the image")
-    elif arr[:, :, 3].min() < 128:
+    if arr[:, :, 3].min() < 128:
         m = arr[:, :, 3] >= 128
     else:
         rim = np.vstack([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
@@ -47,14 +41,11 @@ def load(image, mask=None):
         deviation = np.linalg.norm(rim - bg, axis=1)
         threshold = max(12, np.percentile(deviation, 70) * 2.5)
         if threshold > 80:
-            raise ValueError("Background is not uniform. Supply alpha or a mask.")
+            raise ValueError("Background is not uniform. Supply an image with alpha.")
         m = np.linalg.norm(rgb - bg, axis=2) > threshold
     if m.sum() < 12 or m.all():
-        raise ValueError(
-            "No clear foreground. Supply an isolated object with alpha or mask."
-        )
-    y, x = np.where(m)
-    return rgb, m, np.array([x.min(), y.min(), x.max() + 1, y.max() + 1])
+        raise ValueError("No clear foreground. Supply an isolated object with alpha.")
+    return rgb, m
 
 
 def normals(v, f):
@@ -76,3 +67,25 @@ def rotation(angle):
         return ROT[angle]
     a = np.deg2rad(angle)
     return np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
+
+
+def named_images(folder):
+    images = {k: folder / f"{k}.png" for k in ROT if (folder / f"{k}.png").is_file()}
+    if not images:
+        raise ValueError(f"No named reference PNGs found in {folder}")
+    return images
+
+
+def load_views(images, size=192):
+    inputs = {}
+    for name, image in (images or {}).items():
+        if name not in ROT:
+            raise ValueError(f"Unknown view {name}")
+        rgb, mask = load(image)
+        if mask.shape[0] != mask.shape[1] or (inputs and len(mask) != size):
+            raise ValueError("Reference images must be square and equally sized")
+        size = len(mask)
+        if not 16 <= size <= 2048:
+            raise ValueError("Reference size must be between 16 and 2048")
+        inputs[name] = (rgb, mask)
+    return inputs, size

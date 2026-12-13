@@ -38,7 +38,7 @@ if __name__ == "__main__":
         "-o",
         "--output",
         type=Path,
-        default=HERE.parent / "output/benchmarks/viewer.html",
+        default=HERE.parent / "output/viewer/viewer.html",
     )
     args = parser.parse_args()
     try:

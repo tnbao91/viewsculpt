@@ -1,1 +1,0 @@
-"""ViewSculpt fusion algorithms."""

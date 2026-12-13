@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from ..rendering.metal import renderer
-from ..views import ROT, load
+from ..views import ROT, load_views
 from .diagnostics import surface_checks
 from .metrics import score, silhouette
 
@@ -24,12 +24,31 @@ def read_mesh(path):
         raise ValueError(f"Expected a final GLB file: {path}")
     import trimesh
 
-    # Keep scene transforms, skip textures and avoid vertex welding or repair.
-    mesh = trimesh.load(path, force="mesh", process=False, skip_materials=True)
+    # Resolve transforms per instance and preserve each primitive's culling mode.
+    with path.open("rb") as stream:
+        scene = trimesh.load_scene(
+            stream, file_type="glb", process=False, merge_primitives=False
+        )
+    parts = [
+        part
+        for part in scene.dump()
+        if isinstance(part, trimesh.Trimesh) and len(part.faces)
+    ]
+    if not parts:
+        raise ValueError(f"Empty or invalid geometry: {path}")
+    vertices, faces = trimesh.util.append_faces(
+        [part.vertices for part in parts], [part.faces for part in parts]
+    )
+    mesh = trimesh.Trimesh(vertices, faces, process=False)
+    mesh.face_attributes["double_sided"] = np.repeat(
+        [
+            bool(getattr(getattr(part.visual, "material", None), "doubleSided", False))
+            for part in parts
+        ],
+        [len(part.faces) for part in parts],
+    )
     if (
-        not isinstance(mesh, trimesh.Trimesh)
-        or not len(mesh.faces)
-        or not np.isfinite(mesh.vertices).all()
+        not np.isfinite(mesh.vertices).all()
         or mesh.faces.min() < 0
         or mesh.faces.max() >= len(mesh.vertices)
     ):
@@ -52,7 +71,7 @@ def geometry_checks(mesh):
 
 
 def quality(views, size):
-    """Four side views determine the original gate. Other views validate independently."""
+    """Four side views determine the silhouette score. Other views validate independently."""
     sides = ("front", "left", "back", "right")
     keys = [k for k in sides if k in views] or list(views)
     if not keys:
@@ -90,15 +109,7 @@ def evaluate(file, *, images=None, reference=None, angles=(37,), size=192):
     comparisons = {}
     if reference and not angles:
         raise ValueError("Supply at least one comparison angle")
-    inputs = {}
-    for name, image in (images or {}).items():
-        if name not in ROT:
-            raise ValueError(f"Unknown view {name}")
-        rgb, mask, _ = load(image)
-        if mask.shape[0] != mask.shape[1] or (inputs and len(mask) != size):
-            raise ValueError("Reference images must be square and equally sized")
-        size = len(mask)
-        inputs[name] = (rgb, mask)
+    inputs, size = load_views(images, size)
 
     truth = read_mesh(Path(reference)) if reference else None
     if inputs or truth is not None:

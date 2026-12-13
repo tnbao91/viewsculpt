@@ -14,7 +14,9 @@ vertex Out project(uint i [[vertex_id]], device const Vertex *v [[buffer(0)]]) {
     float3 p = v[i].position;
     return {float4(p.xy, 0.5f - p.z * 0.25f, 1), float4(v[i].normal, p.z)};
 }
-fragment float4 shade(Out in [[stage_in]]) { return in.sample; }
+fragment float4 shade(Out in [[stage_in]], bool front [[front_facing]]) {
+    return float4(front ? in.sample.xyz : -in.sample.xyz, in.sample.w);
+}
 """, options: nil)
 let config = MTLRenderPipelineDescriptor()
 config.vertexFunction = library.makeFunction(name: "project")
@@ -48,9 +50,11 @@ func buffer(_ count: Int) -> MTLBuffer {
     return data.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: count)! }
 }
 while true {
-    let header = stdinFile.readData(ofLength: 8)
+    let header = stdinFile.readData(ofLength: 12)
     if header.isEmpty { break }
+    guard header.count == 12 else { break }
     let counts = header.withUnsafeBytes { $0.loadUnaligned(as: SIMD2<UInt32>.self) }
+    let single = Int(header.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 8, as: UInt32.self) })
     let vertices = buffer(Int(counts.x) * 24)
     let indices = buffer(Int(counts.y) * 4)
     try autoreleasepool {
@@ -61,7 +65,16 @@ while true {
         encoder.setFrontFacing(.counterClockwise)
         encoder.setCullMode(.back)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
-        encoder.drawIndexedPrimitives(type: .triangle, indexCount: Int(counts.y), indexType: .uint32, indexBuffer: indices, indexBufferOffset: 0)
+        if single > 0 {
+            encoder.drawIndexedPrimitives(type: .triangle, indexCount: single,
+                indexType: .uint32, indexBuffer: indices, indexBufferOffset: 0)
+        }
+        let double = Int(counts.y) - single
+        if double > 0 {
+            encoder.setCullMode(.none)
+            encoder.drawIndexedPrimitives(type: .triangle, indexCount: double,
+                indexType: .uint32, indexBuffer: indices, indexBufferOffset: single * 4)
+        }
         encoder.endEncoding()
         cmd.commit()
         cmd.waitUntilCompleted()

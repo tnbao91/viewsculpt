@@ -8,13 +8,20 @@ const { chromium } = require('playwright-core')
 
 async function test() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viewsculpt-viewer-'))
-  const sample = path.resolve(__dirname, '../tests/fixtures/otter/source.glb')
+  const sample = path.join(tmp, 'box.glb')
+  const local = path.resolve(__dirname, '../.venv/bin/python')
+  const python = process.env.PYTHON || (fs.existsSync(local) ? local : 'python3')
   const html = path.join(tmp, 'offline.html')
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-gpu', '--disable-software-rasterizer', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])]
-  })
+  let browser
   try {
+    execFileSync(python, ['-c', 'import sys, trimesh; trimesh.creation.box().export(sys.argv[1])', sample])
+    execFileSync(python, [path.join(__dirname, 'pack.py'), sample, '-o', html])
+    assert(fs.readFileSync(html, 'utf8').includes('"box.glb":'))
+    if (process.argv.includes('--pack-only')) return
+    browser = await chromium.launch({
+      channel: 'chrome',
+      args: ['--enable-gpu', '--disable-software-rasterizer', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])]
+    })
     const page = await browser.newPage({viewport: {width: 1024, height: 768}})
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -30,6 +37,7 @@ async function test() {
     await page.setInputFiles('#pick', sample)
     await ready()
     const status = await page.textContent('#status')
+    assert.match(status, /box\.glb · 12 tam giác/)
     console.log(gpu, status)
     for (const id of ['front', 'side', 'rear', 'oblique', 'clay', 'wire']) await page.click('#'+id)
     assert.equal(await page.getAttribute('#wire', 'aria-pressed'), 'true')
@@ -50,14 +58,40 @@ async function test() {
     await page.setInputFiles('#pick', sample)
     await ready()
     assert.equal(await page.textContent('#status'), status)
-    execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'pack.py'), sample, '-o', html])
     await page.goto(pathToFileURL(html).href)
     await ready()
     assert.equal(await page.textContent('#status'), status)
     if (process.env.SCREENSHOT) await page.screenshot({path: process.env.SCREENSHOT})
+    // Draw and sample in the same task before the WebGL drawing buffer clears.
+    const centerVisible = pose => page.evaluate(id => {
+      document.getElementById(id).click()
+      const gl = document.querySelector('canvas').getContext('webgl2')
+      const pixel = (x, y) => {
+        const rgba = new Uint8Array(4)
+        gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba)
+        return rgba.join(',')
+      }
+      return pixel(gl.drawingBufferWidth / 2, gl.drawingBufferHeight / 2) !== pixel(1, 1)
+    }, pose)
+    for (const sided of ['False', 'True']) {
+      const plane = path.join(tmp, 'plane-' + sided + '.glb')
+      execFileSync(python, ['-c', `
+import sys, trimesh
+mesh = trimesh.Trimesh(vertices=[(-1,-1,0), (1,-1,0), (0,1,0)], faces=[[0,1,2]])
+mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(doubleSided=${sided}))
+mesh.export(sys.argv[1])
+`, plane])
+      await page.setInputFiles('#pick', plane)
+      await page.waitForFunction(name => document.querySelector('#status').textContent.startsWith(name), path.basename(plane))
+      assert(await centerVisible('front'))
+      assert.equal(await centerVisible('rear'), sided === 'True')
+      await page.click('#clay')
+      assert.equal(await centerVisible('rear'), sided === 'True')
+      await page.click('#clay')
+    }
     assert.deepEqual(errors, [])
   } finally {
-    await browser.close()
+    await browser?.close()
     fs.rmSync(tmp, {recursive:true, force:true})
   }
 }

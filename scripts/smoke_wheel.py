@@ -1,4 +1,4 @@
-"""Check the installed CLI without downloading a model on CI."""
+"""Check the installed CLI in a clean environment."""
 
 import json
 import subprocess
@@ -16,29 +16,13 @@ if not package.is_relative_to(Path(sys.prefix).resolve()) or package.is_relative
     root / "src"
 ):
     raise RuntimeError(f"Expected installed wheel, got {package}")
-legacy = {
-    "appearance",
-    "geometry",
-    "inference",
-    "refinement",
-    "fusion",
-    "mesh",
-    "inputs",
-    "_compat.py",
-    "result.py",
-    "pipeline.py",
-    "providers.py",
-}
-unexpected = legacy.intersection(p.name for p in package.iterdir())
-if unexpected:
-    raise RuntimeError(f"Research code in production wheel: {unexpected}")
 files = {p.name for p in (package / "rendering").iterdir() if p.is_file()}
 if files != {"__init__.py", "metal.py", "Geometry.swift"}:
     raise RuntimeError(f"Unexpected rendering package contents {files}")
 with tempfile.TemporaryDirectory() as tmp:
     target = Path(tmp) / "test.glb"
     cli = Path(sys.executable).parent / "viewsculpt"
-    assert not hasattr(viewsculpt, "reconstruct")
+    assert viewsculpt.__all__ == ["evaluate"]
     for args in (
         ["build"],
         ["evaluate", target, target],
@@ -51,4 +35,4 @@ with tempfile.TemporaryDirectory() as tmp:
     report = subprocess.check_output([cli, "evaluate", target], cwd=tmp, text=True)
     assert json.loads(report)["triangles"] == 12
     assert target.read_bytes() == original
-    print("Wheel OK. Read-only GLB evaluation works without research dependencies.")
+    print("Wheel OK. Read-only GLB evaluation works.")

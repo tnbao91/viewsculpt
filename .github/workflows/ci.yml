@@ -19,13 +19,36 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: |
-            pyproject.toml
-            benchmarks/datasets/constraints-macos-py312.txt
-      - name: Install development and benchmark dependencies
-        run: python -m pip install -c benchmarks/datasets/constraints-macos-py312.txt -e '.[dev,surface,bench]'
-      - name: Check source, benchmark index and default tests
+          cache-dependency-path: pyproject.toml
+      - name: Install package and test tools
+        run: python -m pip install -e '.[dev]'
+      - name: Check source and run tests
         run: make check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+      - name: Verify offline viewer and bundled code
+        run: |
+          npm --prefix viewer ci --ignore-scripts
+          npm --prefix viewer run build
+          git diff --exit-code -- viewer/bundle.js
+          npm --prefix viewer test -- --pack-only
+      - name: Test hardware rendering when Metal is available
+        run: |
+          if swift -e 'import Metal; import Darwin; exit(MTLCreateSystemDefaultDevice() == nil ? 1 : 0)'; then
+            make test-metal
+            npm --prefix viewer test
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              bash scripts/install_geometry.sh sculta
+              bash scripts/install_geometry.sh img2threejs
+              brew install --cask blender
+              make test-exporters
+            fi
+          else
+            echo "::notice::Metal unavailable. GPU checks skipped."
+          fi
       - name: Build wheel
         run: make wheel
       - name: Test installed wheel without optional dependencies

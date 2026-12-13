@@ -1,21 +1,13 @@
 .venv/
+.runtime/
 __pycache__/
 *.egg-info/
 *.pyc
 .pytest_cache/
 .ruff_cache/
 build/
-
-# Local benchmark outputs and build artifacts
-/audit
 /output/
 /dist/
-/before-cavity.txt
-/before-row.txt
-/volume-original.txt
+/viewer/node_modules/
 .DS_Store
 .env
-
-# Local generator environments, weights and regression fixtures
-/.runtime/
-/viewer/node_modules/

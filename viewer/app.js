@@ -23,6 +23,8 @@ rim.position.set(3, 1, -3)
 scene.add(new T.HemisphereLight(0xf3f7ff, 0xc4c5d6, 1.28), light, rim)
 const plane = new T.Plane(new T.Vector3(0, -1, 0), 2)
 const clay = new T.MeshStandardMaterial({color: 0xa1b2c4, roughness: .82})
+const doubleClay = clay.clone()
+doubleClay.side = T.DoubleSide
 const originals = new WeakMap()
 let current
 let sequence = 0
@@ -56,11 +58,14 @@ function update() {
   plane.constant = Number($('slice').value) / 100
   current?.traverse(mesh => {
     if (!mesh.isMesh) return
-    mesh.material = $('clay').ariaPressed === 'true' ? clay : originals.get(mesh)
+    const original = originals.get(mesh)
+    const asClay = material => material.side === T.DoubleSide ? doubleClay : clay
+    mesh.material = $('clay').ariaPressed === 'true'
+      ? (Array.isArray(original) ? original.map(asClay) : asClay(original))
+      : original
     for (const material of [mesh.material].flat()) {
       material.wireframe = $('wire').ariaPressed === 'true'
       material.clippingPlanes = [plane]
-      material.side = T.DoubleSide
     }
   })
   draw()
