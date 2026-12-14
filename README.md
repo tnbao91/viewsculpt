@@ -1,10 +1,10 @@
 # ViewSculpt
 
-Mỗi lần chạy, người dùng chọn **một** công cụ tạo model. Sau khi công cụ đó xuất xong GLB, trình chạy `./generate` tự gọi ViewSculpt trong tiến trình riêng và lưu báo cáo cạnh GLB. Bộ đánh giá ViewSculpt chỉ đọc file cuối và dữ liệu đối chiếu. Điểm thấp không kích hoạt sửa mesh hay chạy công cụ khác.
+Choose **one** modeling tool per run. After it exports a GLB, `./generate` starts ViewSculpt in a separate process and saves a report beside the model. The evaluator reads only the finished GLB and the supplied references. A low score never triggers mesh edits or a retry with another tool.
 
-## Cài trên Mac Apple Silicon
+## Install on Apple Silicon Macs
 
-Dùng Python 3.12 và uv. Để đối chiếu hình ảnh cần Swift và Metal. Nếu chỉ chấm GLB, bỏ qua hai lệnh cuối. Để cài bộ dựng hình cần Node.js 24, npm, curl và tar. Cài Blender riêng hoặc đặt `BLENDER_BIN` trỏ tới file thực thi. Trình xuất Three.js trong repo dùng Chrome.
+Use Python 3.12 and uv. Image comparisons require Swift and Metal. If you only need to evaluate existing GLBs, skip the last two commands.
 
 ```sh
 uv venv --python 3.12
@@ -14,31 +14,43 @@ viewsculpt install
 viewsculpt status --json
 ```
 
-## Quản lý bản cài
+Installing the modeling tools requires Node.js 24, npm, curl and tar. Install Blender separately and set `BLENDER_BIN` if needed. The Three.js exporter uses Google Chrome.
 
-Wheel ViewSculpt chứa bộ đánh giá, trình quản lý, công cụ tích hợp, Blender Skill và [manifest phiên bản](src/viewsculpt/release/manifest.json). Mỗi lần phát hành dùng một số phiên bản mới. Hai tệp lock cùng thư mục khóa phiên bản và mã kiểm tra các gói npm. ViewSculpt tải các gói và skill còn lại trong lúc cài. Việc kiểm tra trạng thái chạy offline.
+## Manage the modeling tools
 
-| Lệnh | Tác dụng |
+The ViewSculpt wheel includes the evaluator, installation manager, integrations, Blender skill and [release manifest](src/viewsculpt/release/manifest.json). Each release has a unique version. Two lockfiles beside the manifest pin npm package versions and checksums. ViewSculpt downloads the remaining packages and skills during installation. Status checks work offline.
+
+| Command | Behavior |
 | --- | --- |
-| `viewsculpt install` | Cài lần đầu. Giữ nguyên bản đã có. |
-| `viewsculpt status --json` | Xem phiên bản đã cài, phiên bản wheel đang chạy và trạng thái từng thành phần. |
-| `viewsculpt update` | Cài bản mới hơn từ wheel đang chạy. Nếu chưa có bản cài thì khởi tạo. |
-| `viewsculpt repair` | Tạo lại bộ công cụ từ wheel đang chạy, kể cả khi cùng phiên bản. |
-| `viewsculpt uninstall` | Gỡ bộ công cụ đang quản lý. Giữ Blender, môi trường Python, dữ liệu dự án và các bản cài thủ công. |
+| `viewsculpt install` | Set up the tools for the first time. Leave an existing installation intact. |
+| `viewsculpt status --json` | Show the installed version, the running wheel’s version and each component’s status. |
+| `viewsculpt update` | Install a newer version from the running wheel or initialize a missing installation. |
+| `viewsculpt repair` | Rebuild the tools from the running wheel, even at the same version. |
+| `viewsculpt uninstall` | Remove the managed tools. Keep Blender, the Python environment, project data and manual installations. |
 
-Mặc định dùng `~/.local/share/viewsculpt`. Có thể đặt `VIEWSCULPT_HOME` hoặc truyền `--home PATH` sau tên lệnh. Để gọi `./generate` với cùng bản cài, đặt `VIEWSCULPT_HOME` tương ứng. `VIEWSCULPT_PROVIDERS_DIR` chỉ định thư mục provider thủ công và được ưu tiên khi xuất. Khi chưa có bản quản lý, repo vẫn đọc được `.runtime/providers` cũ.
+The default location is `~/.local/share/viewsculpt`. Set `VIEWSCULPT_HOME` or pass `--home PATH` after the subcommand. Set `VIEWSCULPT_HOME` to the same location when running `./generate`. A manual provider directory set via `VIEWSCULPT_PROVIDERS_DIR` takes precedence during export. Without a managed installation, the repository also supports the legacy `.runtime/providers` directory.
 
-**Cập nhật độc lập.** Thay wheel bằng bản phát hành tin cậy mới hơn trong môi trường Python rồi chạy `viewsculpt update`. Ví dụ với một wheel đã xác minh, dùng `uv pip install --upgrade /path/to/viewsculpt-X.Y.Z-py3-none-any.whl`. Phiên bản khả dụng lấy từ wheel được cung cấp. CLI không tìm phiên bản mới trên mạng. Nếu tải, xác minh hoặc chạy thử công cụ thất bại trước khi kích hoạt, liên kết `current` tiếp tục trỏ tới bản cũ. Khi dùng CLI độc lập, việc thay wheel Python do trình cài Python quản lý riêng.
+### Upgrade a standalone installation
 
-**Ứng dụng tích hợp.** Xác minh SHA-256 từ nguồn tin cậy trước khi giải nén wheel vào thư mục tạm riêng. Gọi `python -I -S /path/to/viewsculpt/manager.py status --home PATH --json` hoặc thay `status` bằng thao tác trong bảng. Dùng cùng thư mục cho các thao tác. Kết quả JSON schema 1 có `ok`, `installed`, `ready`, `version`, `availableVersion`, `updateAvailable` và `components`. Lỗi thao tác trả mã khác 0 cùng `ok=false` và `error`. Thiếu Blender có thể khiến `ready=false` dù cài thành công. Trạng thái này kiểm tra tệp, phiên bản và công cụ hệ thống. Ứng dụng vẫn cần kiểm tra sandbox, quyền chạy và khả năng import thư viện Python của mình.
+Install a newer, verified wheel with `uv pip install --upgrade /path/to/viewsculpt-X.Y.Z-py3-none-any.whl`, then run `viewsculpt update`. The CLI reads the available version from the supplied wheel and never checks online for releases. If a download, verification or smoke test fails before activation, the `current` link still points to the previous tools. Your Python package manager handles the wheel upgrade separately.
 
-## Chuẩn bị đầu vào
+### Integrate with a host application
 
-Agent hoặc artist đọc ảnh và tạo nguồn cho công cụ đã chọn. `./generate` nhận nguồn đã duyệt, xuất GLB rồi gọi ViewSculpt. Lệnh này không tự viết script từ thư mục ảnh.
+Verify the wheel against a SHA-256 digest from a trusted source, then extract it into a private temporary directory. Run `python -I -S /path/to/viewsculpt/manager.py status --home PATH --json`. Replace `status` with any operation in the table and use the same home directory throughout.
 
-Các lệnh dưới đây chạy từ gốc repo. Thay `work/images` và các file trong `work/` bằng đường dẫn của bạn. Cần ít nhất một ảnh PNG vuông, tên theo vị trí camera `front`, `left`, `back`, `right`, `top` hoặc `bottom`. Các ảnh phải cùng kích thước 16–2048 px, cùng khung trực giao, nền trong suốt hoặc đồng nhất. Cần đủ bốn góc ngang để có kết luận đạt hay không đạt về đường bao.
+JSON schema version 1 includes `ok`, `installed`, `ready`, `version`, `availableVersion`, `updateAvailable` and `components`. Failed operations return a nonzero exit code, `ok=false` and an `error` field. A successful installation can report `ready=false` if Blender is missing. Status checks cover files, versions and system tools. The host application must also check its sandbox, execution permissions and Python imports.
 
-Trước khi xuất, trình chạy kiểm tra ảnh, nguồn, GLB tham chiếu nếu có, các chương trình cần thiết và đường dẫn đầu ra. Cả `model.glb` và `model.viewsculpt.json` phải là tên mới. Một script vẫn có thể lỗi khi thực thi. Chỉ chạy mã nguồn tin cậy.
+## Prepare the inputs
+
+An agent or artist studies the images and authors the source for the selected tool. `./generate` takes approved source, exports a GLB and runs ViewSculpt. It cannot write a modeling script from an image directory alone.
+
+Run the examples from the repository root. Replace `work/images` and the files under `work/` with your own paths.
+
+- Supply at least one square PNG named for its camera position, such as `front.png`. Supported views are `front`, `left`, `back`, `right`, `top` and `bottom`.
+- Use the same size (16–2048 pixels per side) and orthographic framing for every image. Use transparent or uniform backgrounds.
+- Include all four horizontal views for a silhouette pass or fail result.
+
+Before export, the runner checks the images, source, optional reference GLB, required executables and output paths. Both `model.glb` and `model.viewsculpt.json` must be new files. Scripts can still fail at runtime. Run only trusted code.
 
 ### Sculta
 
@@ -46,11 +58,11 @@ Trước khi xuất, trình chạy kiểm tra ảnh, nguồn, GLB tham chiếu n
 ./generate sculta work/images work/model.sculta output/sculta/model.glb
 ```
 
-Cần Node.js và npm. Với vật thể mới, agent phân tích ảnh và viết Sculta-Pipe theo [hướng dẫn Sculta](https://github.com/wrong-nebula/sculta) đã cài tại `current/providers/sculta/SKILL.md` trong thư mục quản lý. Dùng kiểm tra và critique của Sculta trong lúc dựng. Chỉ truyền script cuối cho lệnh trên.
+Sculta requires Node.js and npm. For a new object, the agent studies the images and writes Sculta-Pipe using the [Sculta instructions](https://github.com/wrong-nebula/sculta) installed at `current/providers/sculta/SKILL.md` under the managed home directory. Use Sculta’s checks and critique during modeling. Pass only the final script to the command above.
 
 ### img2threejs
 
-Cần Node.js, npm và Google Chrome cho bước chuyển factory Three.js thành GLB. Dùng [quy trình agent của img2threejs](https://github.com/img2threejs/img2threejs/blob/fe2b55080d5413cfd7adfa46168e8afca69e493a/SKILL.md) với profile local `procedural-generic`.
+Converting a Three.js factory to GLB requires Node.js, npm and Google Chrome. Follow the [img2threejs agent workflow](https://github.com/img2threejs/img2threejs/blob/fe2b55080d5413cfd7adfa46168e8afca69e493a/SKILL.md) with the local `procedural-generic` profile.
 
 ```sh
 repo="$PWD"
@@ -62,60 +74,62 @@ cat "$("$forge")/SKILL.md"
 "$forge" next.py --state .img2threejs/state.json
 ```
 
-Agent thực hiện từng bước theo `next.py`, từ phân tích ảnh, spec, vật liệu, sinh factory đến kiểm duyệt đa góc. Ghi bằng chứng bằng `state.py mark`. Chỉ chạy lệnh xuất sau khi agent duyệt factory cuối. Ví dụ với hàm `createModel` trả về Three.js Object3D trong file TypeScript đã tạo.
+Follow each step from `next.py` through image analysis, specification, materials, factory generation and multi-view review. Record evidence with `state.py mark`. Export only after the agent approves the final factory. This example assumes the generated TypeScript file exports a function called `createModel` that returns a Three.js Object3D.
 
 ```sh
 "$repo/generate" img2threejs "$repo/work/images" src/createObjectModel.ts createModel "$repo/output/img2threejs/model.glb"
 cd "$repo"
 ```
 
-Chạy từ thư mục chứa các texture mà factory tham chiếu bằng URL tương đối. Chỉ dùng mã tin cậy. Bộ xuất dùng GLTFExporter cho cảnh tĩnh, không tải tài nguyên mạng. Giữ file TS gốc cho logic tương tác hoặc shader tùy chỉnh. Tích hợp này không gọi dịch vụ Tripo. Hai quy trình agent cần bước soạn nguồn trước khi xuất và không tự tạo mã từ thư mục ảnh.
+Run the export from the directory where the factory’s relative texture URLs resolve. Use only trusted code. The exporter uses GLTFExporter for static scenes and loads no network resources. Keep the original TypeScript for interactive behavior or custom shaders. This integration never calls Tripo. Both Sculta and img2threejs require the agent to author the source before export.
 
 ### Blender Agent
 
-Khi dựng từ ảnh, dùng skill [`$blender-image-to-3d`](.agents/skills/blender-image-to-3d/SKILL.md) của repo theo phương án C. Xem [lệnh dựng và duyệt trong Blender](integrations/blender/README.md). Agent xem các ảnh, viết script Python, dựng scene và xem các bản render bằng Cycles Metal trước khi chọn file `.blend`. Nếu đã có scene được duyệt, xuất trực tiếp bằng lệnh sau.
+For image-based modeling, use the repository’s [`$blender-image-to-3d`](.agents/skills/blender-image-to-3d/SKILL.md) skill (Option C). Follow the [Blender modeling and review instructions](integrations/blender/README.md). The agent studies the images, writes a Python script, builds the scene and reviews Cycles Metal renders before choosing a `.blend` file. If you already have an approved scene, export it directly.
 
 ```sh
 ./generate blender work/images work/scene.blend output/blender/model.glb
 ```
 
-Cần cài Blender riêng. Lệnh trên xuất scene đã lưu rồi chấm GLB, không tự gọi dịch vụ AI hoặc thay đổi scene đang mở.
+Install Blender separately. This command exports the saved scene and evaluates the GLB. It leaves your open scene untouched and calls no AI services.
 
-## Xem GLB
+## View a GLB
 
-Mở [viewer/index.html](viewer/index.html) trực tiếp bằng Chrome, chọn **Mở GLB** hoặc thả file vào cửa sổ. Viewer chạy offline và chỉ căn đối tượng trong cảnh xem. ViewSculpt chấm GLB trong hệ tọa độ gốc.
+Open [viewer/index.html](viewer/index.html) directly in Chrome. Select **Open GLB** or drop a file into the window. The offline viewer centers the object for display only. ViewSculpt evaluates the GLB in its original coordinate system.
 
-Để tạo một trang HTML kèm model, chạy lệnh sau từ gốc repo với một hoặc nhiều GLB có tên file khác nhau.
+To embed one or more GLBs in an HTML page, run the following command from the repository root. Give each input a distinct filename.
 
 ```sh
 python viewer/pack.py output/sculta/model.glb -o output/viewer/model.html
 ```
 
-## Chấm lại một file đã có
+## Evaluate an existing GLB
 
 ```sh
 viewsculpt evaluate output/sculta/model.glb --images work/images -o output/sculta/recheck.json
 viewsculpt evaluate output/sculta/model.glb
 ```
 
-Lệnh đầu chấm theo ảnh, lệnh sau chỉ thống kê hình học. Có thể thêm `--reference truth.glb` để so sánh ở góc 37°. Dùng tên GLB mới mỗi lần tạo. Báo cáo tự động có hậu tố `.viewsculpt.json`. Nếu chấm lỗi, trình chạy trả mã 3 và giữ GLB. Dùng lại lệnh chấm với đường dẫn JSON mới.
+The first command compares the model with images. The second reports geometry statistics only. Add `--reference truth.glb` for a comparison at 37°.
 
-## Cấu trúc repo
+Use a fresh GLB filename for each generation run. Automatic reports end in `.viewsculpt.json`. If evaluation fails, the runner exits with code 3 and keeps the GLB. Retry evaluation with a new JSON output path.
 
-| Đường dẫn | Vai trò |
+## Repository layout
+
+| Path | Contents |
 | --- | --- |
-| `generate` | Chạy một công cụ rồi gọi trình đánh giá. |
-| `integrations/` | Các lệnh tạo hoặc xuất GLB của từng công cụ. |
-| `src/viewsculpt/` | CLI và API đọc GLB, render Metal và tính điểm. |
-| `viewer/` | Trình xem GLB chạy offline trong trình duyệt. |
-| `scripts/` | Cài công cụ tạo hình và kiểm tra wheel. |
-| `tests/` | Test tự tạo dữ liệu trong thư mục tạm. |
-| `output/` | Kết quả do người dùng tạo trong `sculta/`, `img2threejs/`, `blender/` và `viewer/`. |
-| `.runtime/` | Công cụ cài cục bộ và cache. |
-| `.venv/`, `build/`, `dist/` | Môi trường Python, file build tạm và wheel phát hành. |
-| `.github/workflows/` | Kiểm tra tự động trên macOS. |
+| `generate` | Runner that invokes one tool and then the evaluator. |
+| `integrations/` | Tool-specific GLB generation and export commands. |
+| `src/viewsculpt/` | CLI and API for reading GLBs, rendering with Metal and scoring. |
+| `viewer/` | Offline browser viewer for GLBs. |
+| `scripts/` | Modeling tool installation and wheel checks. |
+| `tests/` | Tests that create their own data in temporary directories. |
+| `output/` | User-generated results under `sculta/`, `img2threejs/`, `blender/` and `viewer/`. |
+| `.runtime/` | Local tools and caches. |
+| `.venv/`, `build/`, `dist/` | Python environment, intermediate build files and release wheels. |
+| `.github/workflows/` | Automated checks on macOS. |
 
-## Phát triển
+## Development
 
 ```sh
 uv pip install -e '.[dev]'
@@ -125,4 +139,6 @@ make test-exporters
 make wheel
 ```
 
-`make check` chạy lint và test không cần GPU. `make test-metal` chạy đối chiếu ảnh và GLB trên máy Mac có Swift và Metal. `make test-exporters` dùng cả ba công cụ đã cài, Chrome và Blender với Cycles Metal. Bộ test tạo nguồn đơn giản và chạy từng công cụ riêng. Wheel trong `dist/` cung cấp CLI quản lý, API đánh giá và tài nguyên tích hợp. Trình chạy `./generate` và [viewer](viewer/README.md) nằm trong repo. Xem [luồng và cách tính điểm](ARCHITECTURE.md).
+`make check` runs lint and tests that require no GPU. `make test-metal` runs image and GLB comparisons on a Mac with Swift and Metal. `make test-exporters` requires all three modeling tools, Chrome and Blender with Cycles Metal. The tests create simple source files and run each tool separately.
+
+The wheel in `dist/` provides the management CLI, evaluation API and integration resources. The `./generate` runner and [viewer](viewer/README.md) live in the repository. See [architecture and scoring](ARCHITECTURE.md) for details.

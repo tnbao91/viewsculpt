@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,30 +9,30 @@
 <body>
   <header>
     <strong>ViewSculpt</strong>
-    <select id="model" aria-label="Model đính kèm" hidden></select>
+    <select id="model" aria-label="Embedded model" hidden></select>
     <span id="status" role="status"></span>
-    <button id="open">Mở GLB</button>
+    <button id="open">Open GLB</button>
     <input type="file" id="pick" accept=".glb" hidden>
   </header>
   <main id="empty">
     <svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
       <path d="M24 3 43 13.5V34L24 45 5 34V13.5Z M5 13.5 24 24 43 13.5 M24 24V45 M15 8 34 19"/>
     </svg>
-    <h1>Thả file GLB vào đây</h1>
-    <p>Hoặc chọn “Mở GLB” để xem model trên máy.</p>
+    <h1>Drop a GLB file here</h1>
+    <p>Or select “Open GLB” to view a model from your computer.</p>
   </main>
   <footer id="controls" hidden>
     <div>
-      <button id="front">Trước</button><button id="oblique">37°</button>
-      <button id="side">Nghiêng</button><button id="rear">Sau</button>
+      <button id="front">Front</button><button id="oblique">37°</button>
+      <button id="side">Side</button><button id="rear">Back</button>
     </div>
     <div>
       <button id="clay" aria-pressed="false">Clay</button>
-      <button id="wire" aria-pressed="false">Lưới</button>
+      <button id="wire" aria-pressed="false">Wireframe</button>
     </div>
-    <label>Đèn <input id="light" type="range" min="-180" max="180" value="-40"></label>
-    <label>Cắt ngang <input id="slice" type="range" min="-100" max="100" value="100"></label>
-    <small>Kéo để xoay · Cuộn để phóng to · Thả GLB khác để đổi model</small>
+    <label>Light <input id="light" type="range" min="-180" max="180" value="-40"></label>
+    <label>Slice <input id="slice" type="range" min="-100" max="100" value="100"></label>
+    <small>Drag to orbit · Scroll to zoom · Drop another GLB to switch models</small>
   </footer>
   <script type="application/json" id="models">{}</script>
   <script src="bundle.js"></script>

@@ -1,24 +1,24 @@
 ---
 name: blender-image-to-3d
-description: Dựng hoặc chỉnh model 3D từ một ảnh hay nhiều góc tham chiếu bằng Blender Python trong ViewSculpt. Dùng khi người dùng chọn Blender Agent, yêu cầu image-to-3D bằng Blender hoặc muốn tiếp tục phương án C. Nếu chỉ chấm GLB, xuất scene đã duyệt hoặc đã chọn provider khác, dùng quy trình tương ứng trong README.
+description: Build or edit a 3D model from one image or several reference views with Blender Python in ViewSculpt. Use when the user chooses Blender Agent, asks for image-to-3D with Blender or wants to continue Option C. To only evaluate a GLB, export an approved scene or use another provider, follow the matching workflow in the README.
 ---
 
-# Dựng hình từ ảnh với Blender
+# Image-to-3D with Blender
 
-Dùng phương án C cho một bản dựng. Chỉ làm nhiều phương án khi người dùng muốn so sánh. Đọc [hướng dẫn Blender Agent](../../../integrations/blender/README.md#chạy-trên-mac) để lấy lệnh review và xuất từ gốc repo. Dùng Python cục bộ, không cần MCP hoặc dịch vụ tạo mesh.
+Use Option C for a single build. Build multiple options only when the user wants to compare them. Read the [Blender Agent instructions](../../../integrations/blender/README.md#run-on-a-mac) for the review and export commands, which run from the repository root. Use local Python. No MCP or mesh generation service is required.
 
-## Phân tích ảnh và chiều sâu
+## Analyze the images and depth
 
-- Mở các ảnh trước khi dựng. Xác định khối chính, tỷ lệ, điểm nối, phần bị che, bất đối xứng và đặc điểm nhận diện. Ghi ngắn gọn các kích thước quyết định hình dáng cùng giả định chưa kiểm chứng trong script hoặc ghi chú asset.
-- Dùng PNG vuông, khung trực giao chung. Nếu cần thêm lề, giữ tỷ lệ và căn theo cùng hệ tọa độ. Với ảnh phối cảnh, nêu sai số do phối cảnh. Tránh chỉnh từng camera để che sai hình.
-- Khi có nhiều góc, nối cùng một mốc qua các ảnh. Ví dụ với quai cốc, lấy vị trí hai đầu nối từ mặt trước, kiểm tra khoảng hở và độ dày từ bên và trên. Kiểm tra phần nào lộ ra ở mặt sau. Nếu các góc mâu thuẫn, ghi rõ góc ưu tiên và lý do.
-- Với một ảnh, ước lượng chiều sâu từng khối, chỗ tiếp xúc và đường đi của bộ phận khuất. Kiểm tra giả định ở hai bên, sau và trên. Giữ bản phác, ảnh suy diễn và render ngoài thư mục ảnh đối chiếu. Không dùng góc suy diễn làm bằng chứng đo được.
+- Open the images before modeling. Identify the main masses, proportions, joints, hidden parts, asymmetry and distinguishing features. Briefly record the dimensions that define the shape and any unverified assumptions in the script or asset notes.
+- Use square PNGs with a shared orthographic frame. If you need more margin, keep the aspect ratio and align to the same coordinate system. For perspective images, state the error that perspective introduces. Do not adjust individual cameras to hide shape errors.
+- With multiple views, trace the same landmark across images. For a mug handle, for example, take both attachment points from the front, then check the gap and thickness from the side and top. Check what shows from the back. If views conflict, state which view takes priority and why.
+- With a single image, estimate the depth of each mass, the contact points and the path of hidden parts. Test those assumptions from both sides, the back and the top. Keep sketches, inferred images and renders outside the reference image directory. Never use an inferred view as measured evidence.
 
-### Quy đổi mốc vào Blender
+### Map landmarks into Blender
 
-Với khung vuông cạnh S và tâm pixel (u, v) tính từ góc trái trên, đặt h = 2u/S − 1, t = 1 − 2v/S. Mỗi góc cung cấp hai thành phần của mốc trong Blender. Mặt trước hướng −Y, chiều cao theo +Z.
+For a square frame of side S and a pixel center (u, v) measured from the top-left corner, let h = 2u/S − 1 and t = 1 − 2v/S. Each view supplies two components of a landmark in Blender. The front faces −Y and height runs along +Z.
 
-| Ảnh | h | t |
+| Image | h | t |
 | --- | --- | --- |
 | front | X | Z |
 | back | −X | Z |
@@ -27,16 +27,16 @@ Với khung vuông cạnh S và tâm pixel (u, v) tính từ góc trái trên, �
 | top | X | Y |
 | bottom | X | −Y |
 
-Chỉ ghép mốc quan sát được. Một điểm cực trị trên đường bao có thể thuộc các phần bề mặt khác nhau khi đổi góc.
+Combine only landmarks you can actually see. An extreme point on a silhouette can belong to different parts of the surface in different views.
 
-## Dựng và duyệt
+## Build and review
 
-Viết `build(references)` trong script riêng của asset. Hàm nhận từ điển tên góc và đường dẫn PNG tuyệt đối. Tạo hình trong scene trống ở khung −1 đến 1. Trình review quản lý camera, đèn, lưu scene và render.
+Write `build(references)` in the asset’s own script. The function receives a dictionary of view names and absolute PNG paths. Model in an empty scene within the −1 to 1 frame. The review tool manages the cameras, lights, scene saving and rendering.
 
-1. Dựng khối chính và kiểm tra tỷ lệ, khoảng trống, độ nghiêng và trọng tâm.
-2. Dựng khối phụ có chiều sâu. Với hình hữu cơ, dùng tiết diện thay đổi dọc đường cong, kiểm tra chuyển tiếp giữa các khối. Với vật cứng, tạo hốc, gờ và đường ghép trước khi bevel. Chỉ dùng đối xứng ở các phần thật sự đối xứng.
-3. Thêm chi tiết nhận diện. Dùng UV hoặc màu bề mặt cho mảng phẳng. Với chi tiết nổi, kiểm tra điểm neo, khe hở, xuyên mesh và nhấp nháy do hai mặt trùng nhau. Giữ các bộ phận cần sửa riêng. Kiểm tra màu, độ nhám và texture có thể xuất sang glTF.
-4. Chạy review vào thư mục phiên bản mới. Mở `review.html` hoặc xem từng PNG. So sánh ảnh thật với render cùng tên. Dùng góc xiên để kiểm tra độ nhô, hai bên để kiểm tra tiếp xúc, mặt sau để tìm lỗ và góc trên để kiểm tra bề dày. Sửa lỗi lớn trước, render lại và kiểm tra cả những góc đã ổn.
-5. Dùng `./generate blender` với chính `scene.blend` đã duyệt. ViewSculpt chỉ đánh giá GLB cuối. Không dùng điểm để điều khiển vòng sửa mesh. Kiểm tra báo cáo hình học, nêu rõ góc có ảnh gốc và giới hạn của phép đo. Bàn giao script, scene, preview, GLB và báo cáo theo phạm vi yêu cầu.
+1. Block out the main masses and check proportions, gaps, tilt and center of mass.
+2. Build secondary masses with depth. For organic shapes, vary the cross-section along curves and check transitions between masses. For hard-surface objects, cut recesses, lips and panel seams before beveling. Use symmetry only for parts that really are symmetric.
+3. Add distinguishing details. Use UVs or surface color for flat markings. For raised details, check anchor points, gaps, intersecting meshes and z-fighting from coincident faces. Keep parts that need separate edits as separate objects. Check that colors, roughness and textures export to glTF.
+4. Run the review into a new version directory. Open `review.html` or the individual PNGs. Compare each reference with the render of the same name. Use the oblique view to check protrusions, the sides to check contact, the back to find holes and the top to check thickness. Fix major errors first, render again and recheck views that already looked right.
+5. Run `./generate blender` on the exact `scene.blend` you approved. ViewSculpt evaluates only the final GLB. Never use the score to drive a mesh-editing loop. Read the geometry report and state which views have reference images and the limits of the measurements. Deliver the script, scene, previews, GLB and report as the request requires.
 
-Quy trình phân tích hình, dựng theo tầng và duyệt ảnh tham khảo [Blender Skills của arjun988](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/references/reference-image-match.md). Quy ước góc nhìn và xuất file theo ViewSculpt.
+The shape analysis, layered modeling and image review follow [arjun988’s Blender Skills](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/references/reference-image-match.md). View conventions and export follow ViewSculpt.

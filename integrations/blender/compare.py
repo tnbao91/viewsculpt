@@ -14,7 +14,7 @@ def write_sheet(refs, folder):
     for name, reference in refs.items():
         rendered = folder / f"{name}.png"
         rows.append(
-            f'<section><h2>{name}</h2><div><img alt="Ảnh gốc {name}" src="{png(reference)}">'
+            f'<section><h2>{name}</h2><div><img alt="Reference {name}" src="{png(reference)}">'
             f'<img alt="Blender {name}" src="{png(rendered)}"></div></section>'
         )
     extra = []
@@ -27,14 +27,14 @@ def write_sheet(refs, folder):
     checks = ""
     if extra:
         checks = (
-            "<h2>Góc kiểm tra bổ sung</h2>"
-            "<p>Các góc dưới đây chỉ có bản render, chưa có ảnh gốc để đối chiếu.</p>"
+            "<h2>Additional checks</h2>"
+            "<p>These views have renders only, with no reference images to compare.</p>"
             f"<div>{''.join(extra)}</div>"
         )
     oblique = png(folder / "oblique.png")
-    html = f"""<!doctype html><html lang="vi"><meta charset="utf-8">
+    html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blender · Duyệt hình học</title>
+<title>Blender · Geometry review</title>
 <style>
 body{{font:16px system-ui;background:#11151b;color:#eff4fa;margin:auto;max-width:820px;padding:16px}}
 header,div,nav{{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}}
@@ -42,10 +42,10 @@ header img{{background:#202935}} img{{width:100%;display:block;background:#373c4
 h2{{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:#a3cde9}}
 nav{{position:sticky;top:0;background:#11151b;padding:12px 0;text-align:center}}
 p{{color:#bdc6d3;line-height:1.6}} section{{margin-bottom:26px}}
-</style><header><article><h1>Duyệt hình học</h1>
-<p>So sánh đường bao, tỷ lệ và chi tiết ở cùng góc nhìn. Ánh sáng giữa hai cột có thể khác nhau.</p>
-</article><img alt="Góc xiên" src="{oblique}"></header>
-<main><nav><strong>Ảnh gốc</strong><strong>Blender · Metal</strong></nav>
+</style><header><article><h1>Geometry review</h1>
+<p>Compare silhouettes, proportions and details from the same view. Lighting can differ between the two columns.</p>
+</article><img alt="Oblique view" src="{oblique}"></header>
+<main><nav><strong>Reference</strong><strong>Blender · Metal</strong></nav>
 {"".join(rows)}</main>{checks}</html>"""
     with (folder / "review.html").open("x", encoding="utf-8") as stream:
         stream.write(html)

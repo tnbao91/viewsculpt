@@ -1,58 +1,57 @@
-# ViewSculpt và các công cụ tạo GLB
+# ViewSculpt and the GLB modeling tools
 
 ```mermaid
 flowchart TD
-    A0[Ảnh đã chuẩn bị và nguồn đã duyệt] --> P0{Input, công cụ và đường dẫn hợp lệ?}
-    P0 -->|Không| Stop[Dừng trước khi xuất]
-    P0 -->|Có| U{Người dùng chọn đúng một công cụ}
-    U -->|Sculta| S[Agent viết Sculta-Pipe → CLI strict và critique]
-    U -->|img2threejs| I[Agent phân tích → spec → factory → review → GLTFExporter]
-    U -->|Blender Agent| P[Agent viết bpy → duyệt ảnh Metal → chọn scene.blend → xuất GLB]
+    A0[Prepared images and approved source] --> P0{Valid inputs, tool and paths?}
+    P0 -->|No| Stop[Stop before export]
+    P0 -->|Yes| U{User selects exactly one tool}
+    U -->|Sculta| S[Agent writes Sculta-Pipe → strict CLI and critique]
+    U -->|img2threejs| I[Agent analysis → spec → factory → review → GLTFExporter]
+    U -->|Blender Agent| P[Agent writes bpy → reviews Metal renders → selects scene.blend → exports GLB]
     P --> F
-    S --> F[GLB cuối của công cụ đã chọn]
+    S --> F[Final GLB from the selected tool]
     I --> F
-    F -->|Tiến trình xuất thành công| A
-    subgraph V[ViewSculpt đánh giá độc lập]
-      A[Đọc GLB và SHA-256] --> B[Kiểm tra hình học]
-      B --> C{Có dữ liệu đối chiếu?}
-      C -->|Có| D[Render Metal trong hệ tọa độ gốc]
-      R[Ảnh chuẩn hoặc GLB tham chiếu] --> D
-      D --> E[Đo từng góc và tổng hợp]
-      C -->|Không| K[Kiểm tra lại SHA-256]
+    F -->|Export process succeeded| A
+    subgraph V[Independent ViewSculpt evaluation]
+      A[Read GLB and SHA-256] --> B[Check geometry]
+      B --> C{Reference data supplied?}
+      C -->|Yes| D[Metal render in original coordinates]
+      R[Reference images or reference GLB] --> D
+      D --> E[Measure each view and aggregate]
+      C -->|No| K[Recheck SHA-256]
       E --> K
-      K -->|File không đổi| J[Báo cáo JSON]
+      K -->|File unchanged| J[JSON report]
     end
 ```
 
-## Ranh giới thực thi
+## Execution boundaries
 
-- `generate` chỉ khởi chạy một công cụ theo lựa chọn bắt buộc. Không có mặc định, chạy song song các model hoặc chuyển dự phòng. Nếu công cụ thất bại hoặc không xuất file, quy trình dừng trước khi chấm. Các lệnh tác giả riêng trong `integrations/` không gọi ViewSculpt.
-- Với Sculta, img2threejs và Blender, agent sở hữu khâu xây dựng và review. Lệnh xuất được dùng khi tác giả đã chọn nguồn cuối. Trình chạy không tự xác minh người dùng đã duyệt hết các pass.
-- Sau khi tiến trình xuất kết thúc thành công, `generate` gọi `viewsculpt evaluate FILE.glb` cùng dữ liệu đối chiếu. Chạy trực tiếp công cụ bên ngoài trình chạy thì dùng lệnh đánh giá riêng. Không có tiến trình nền theo dõi thư mục.
-- `src/viewsculpt/evaluation/observer.py` đọc hình học với `process=False`, giữ transform cảnh và đọc cờ `doubleSided` theo từng primitive. Metal chỉ render mặt sau cho primitive hai mặt và đảo pháp tuyến ở phía sau. Màu texture không tham gia phép chấm. Không căn tâm, thay tỷ lệ, sửa đỉnh hoặc ghi GLB. Nếu SHA-256 thay đổi trong lúc chấm, không xuất điểm. CLI chỉ tạo báo cáo JSON mới hoặc in ra stdout.
+- `generate` launches exactly one tool, which the user must choose. There is no default, no parallel run across models and no fallback. If the tool fails or exports no file, the run stops before evaluation. The standalone authoring commands in `integrations/` never call ViewSculpt.
+- For Sculta, img2threejs and Blender, the agent owns modeling and review. The export command is for when the author has chosen the final source. The runner does not verify that the user reviewed every pass.
+- After the export process exits successfully, `generate` calls `viewsculpt evaluate FILE.glb` with the reference data. If you run a tool directly outside the runner, call the evaluator separately. No background process watches directories.
+- `src/viewsculpt/evaluation/observer.py` reads geometry with `process=False`, keeps scene transforms and reads the `doubleSided` flag per primitive. Metal renders back faces only for double-sided primitives and flips their normals on the back side. Texture colors do not affect scoring. The evaluator never recenters, rescales, edits vertices or writes the GLB. If the SHA-256 changes during evaluation, no score is reported. The CLI only creates a new JSON report or prints to stdout.
 
 ## Blender Agent
 
-[Quy trình Blender](integrations/blender/README.md) tách phiên dựng hình và phiên xuất. Agent đọc các ảnh đã tách, tạo script cho vật thể và kiểm tra ảnh trực giao cùng một góc xiên. Mỗi lần chạy review ghi scene và ảnh vào thư mục mới. Các thay đổi dựa trên quan sát của Agent diễn ra trước khi xuất. Cả hai phiên chỉ dùng object hiện trong viewport và được phép render ở view layer hiện hành, kể cả trạng thái của collection cha. Phiên xuất chỉ mở scene đã chọn, không chạy lại script dựng hình. Không cần kết nối tới phiên Blender tương tác của người dùng.
+The [Blender workflow](integrations/blender/README.md) separates the modeling session from the export session. The agent reads the separated images, writes a script for the object and checks orthographic renders plus one oblique view. Each review run writes its scene and images to a new directory. Changes based on the agent’s observations happen before export. Both sessions use only objects that are visible in the viewport and renderable in the active view layer, including the state of parent collections. The export session opens only the selected scene and never reruns the modeling script. No connection to the user’s interactive Blender session is required.
 
-## Trình xem độc lập
+## Standalone viewer
 
-`viewer/index.html` mở GLB từ máy người dùng. Việc xoay, phóng to, xem lưới, đổi ánh sáng và cắt ngang chỉ tác động đến cảnh hiển thị. `viewer/pack.py` có thể nhúng các GLB được chỉ định vào HTML. Cả hai hoạt động độc lập với trình sinh model và trình chấm điểm.
+`viewer/index.html` opens GLBs from the user’s computer. Orbiting, zooming, wireframe, lighting and slicing affect only the displayed scene. `viewer/pack.py` can embed specific GLBs into an HTML file. Both work independently of the generators and the evaluator.
 
-## Cách đọc điểm
+## Reading the scores
 
-Khi chỉ có GLB, kiểm tra tọa độ hữu hạn, số đỉnh, tam giác, bounds, diện tích, mặt suy biến và cạnh biên hoặc cạnh thuộc hơn hai mặt. Đếm cạnh theo chỉ số đỉnh gốc nên đường nối UV tách đỉnh cũng có thể tạo cạnh biên. Không có ảnh thì `quality` là `null`.
+With only a GLB, the evaluator checks finite coordinates, vertex and triangle counts, bounds, area, degenerate faces, and boundary or non-manifold edges (edges shared by more than two faces). Edges are counted by the original vertex indices, so UV seams that split vertices can also produce boundary edges. Without images, `quality` is `null`.
 
-Dùng PNG vuông cùng kích thước, từ 16 đến 2048 pixel. Ưu tiên ảnh có alpha, nếu không sẽ ước lượng nền đồng nhất theo viền ảnh. Camera trực giao nhìn từ +Z ở front, +Y hướng lên, khung chiếu từ −1 đến 1. Sai khác về tỷ lệ, góc và vị trí đều ảnh hưởng kết quả.
+Use square PNGs of the same size, from 16 to 2048 pixels. Images with alpha are preferred. Otherwise the evaluator estimates a uniform background from the image border. The orthographic camera looks from +Z for front, with +Y up and a projection frame from −1 to 1. Differences in scale, angle and position all affect the result.
 
-1. Render bằng Metal. Không chuyển sang CPU khi thiếu Metal. Việc đọc file, tính thống kê và điều phối vẫn dùng CPU.
-2. Với từng ảnh, đo IoU, pixel thừa và thiếu, phân vị 95 của khoảng cách đường biên hai chiều. Nếu mesh nằm ngoài khung thì IoU bằng 0 và sai số biên bằng chiều rộng ảnh. Đo thêm sai số sáng tối và F1 chi tiết khi đủ dữ liệu. Đây là chỉ báo gián tiếp về bề mặt.
-3. Dùng front, left, back và right để tính `score = 0.75 × mean_iou + 0.25 × min_iou − edge_p95_px / size`. Sai số biên là trung bình các góc. Khi đủ bốn góc, `silhouette_passed` yêu cầu trung bình ≥ 0,97 và thấp nhất ≥ 0,95. Top và bottom được báo riêng. Nếu thiếu góc, chỉ tính trên các góc ngang có sẵn hoặc các ảnh còn lại khi không có góc ngang. Trạng thái đạt khi ấy là `null`.
-4. Khi có GLB tham chiếu, `--angles` chọn góc so sánh bổ sung, mặc định 37°. Đối chiếu đường bao, chiều sâu và pháp tuyến trên phần nhìn thấy. Không có vùng chung thì ghi `no_overlap`. Điểm đường bao không chứng minh chi tiết 3D chính xác.
+1. Rendering uses Metal. There is no CPU fallback when Metal is missing. File reading, statistics and orchestration still run on the CPU.
+2. For each image, the evaluator measures IoU, extra and missing pixels, and the 95th percentile of the symmetric boundary distance. If the mesh falls outside the frame, IoU is 0 and the boundary error equals the image width. Shading error and detail F1 are also measured when enough data is available. These are indirect indicators of the surface.
+3. Front, left, back and right produce `score = 0.75 × mean_iou + 0.25 × min_iou − edge_p95_px / size`. The boundary error is averaged across views. With all four views, `silhouette_passed` requires a mean of at least 0.97 and a minimum of at least 0.95. Top and bottom are reported separately. If views are missing, the score uses the available horizontal views, or the remaining images when there are no horizontal views. The pass status is then `null`.
+4. With a reference GLB, `--angles` selects additional comparison angles, 37° by default. The evaluator compares silhouettes, depth and normals on the visible region. With no shared region, it records `no_overlap`. A silhouette score does not prove that the 3D detail is accurate.
 
+## Runtime management
 
-## Quản lý runtime
+The wheel provides `viewsculpt/manager.py`, which runs on the Python standard library alone. The host application verifies the wheel, chooses a private directory and holds a usage lock while modeling tasks run. Every write operation in the manager takes the `.viewsculpt.lock` lock. Each installation creates a new directory beside the previous one, verifies checksums, smoke-tests the packages and then swaps the relative `current` link with `os.replace`. After activation, the manager removes only previous versions it marked as its own. Work is never written into version directories.
 
-Wheel cung cấp `viewsculpt/manager.py` chạy độc lập với thư viện chuẩn Python. Ứng dụng chủ xác minh wheel, chọn thư mục riêng và giữ khóa sử dụng trong lúc chạy tác vụ dựng hình. Mọi thao tác ghi của manager lấy khóa `.viewsculpt.lock`. Mỗi lần cài tạo một thư mục mới bên cạnh bản cũ, kiểm tra mã băm, chạy thử các gói rồi thay liên kết tương đối `current` bằng `os.replace`. Chỉ dọn bản cũ do manager đánh dấu sở hữu sau khi kích hoạt. Không ghi tác phẩm vào các thư mục phiên bản.
-
-Trạng thái thiết lập độc lập với điểm hình học. Một lần cài có thể chuẩn bị nhiều công cụ. Mỗi lần dựng vẫn dùng đúng công cụ đã chọn. Blender là phần mềm ngoài, cài đặt chỉ cung cấp skill và các script review, export. Các thao tác quản lý không gọi agent, không gửi ảnh và không thay đổi cấu hình sandbox của ứng dụng chủ.
+Installation status is independent of geometry scores. One installation can prepare several tools. Each modeling run still uses exactly the selected tool. Blender is external software. The installation provides only the skill and the review and export scripts. Management operations never call an agent, send images or change the host application’s sandbox configuration.

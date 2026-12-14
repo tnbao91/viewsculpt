@@ -95,13 +95,13 @@ async function embedded(name) {
 async function show(file) {
   const id = ++sequence
   const name = file?.name ?? $('model').value
-  $('status').textContent = 'Đang mở…'
+  $('status').textContent = 'Opening…'
   try {
-    if (!/\.glb$/i.test(name)) throw Error('Hãy chọn file GLB.')
+    if (!/\.glb$/i.test(name)) throw Error('Choose a GLB file.')
     const bytes = file ? await file.arrayBuffer() : await embedded(name)
     const manager = new T.LoadingManager()
     manager.setURLModifier(url => {
-      if (!/^(blob:|data:)/.test(url)) throw Error('Chỉ hỗ trợ GLB tự chứa')
+      if (!/^(blob:|data:)/.test(url)) throw Error('Only self-contained GLBs are supported.')
       return url
     })
     const object = (await new GLTFLoader(manager).parseAsync(bytes, '')).scene
@@ -111,7 +111,7 @@ async function show(file) {
     const extent = Math.max(size.x, size.y, size.z)
     if (!(extent > 0)) {
       dispose(object)
-      throw Error('GLB không có hình học hiển thị được.')
+      throw Error('The GLB has no visible geometry.')
     }
     if (current) {
       scene.remove(current)
@@ -129,7 +129,7 @@ async function show(file) {
       triangles += count / 3 * (mesh.isInstancedMesh ? mesh.count : 1)
     })
     scene.add(current)
-    $('status').textContent = name + ' · ' + triangles.toLocaleString('vi-VN') + ' tam giác'
+    $('status').textContent = name + ' · ' + triangles.toLocaleString('en-US') + (triangles === 1 ? ' triangle' : ' triangles')
     $('empty').hidden = true
     $('controls').hidden = false
     $('slice').value = 100

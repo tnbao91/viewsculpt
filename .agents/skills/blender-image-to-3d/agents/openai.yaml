@@ -1,4 +1,4 @@
 interface:
   display_name: "Blender Image to 3D"
-  short_description: "Dựng model từ ảnh và duyệt nhiều góc trong ViewSculpt"
-  default_prompt: "Dùng $blender-image-to-3d để dựng model trong Blender từ ảnh này và kiểm tra chiều sâu trước khi xuất GLB."
+  short_description: "Build models from images and review multiple views in ViewSculpt"
+  default_prompt: "Use $blender-image-to-3d to build a Blender model from these images and check its depth before exporting a GLB."

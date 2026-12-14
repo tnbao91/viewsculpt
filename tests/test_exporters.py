@@ -77,7 +77,7 @@ def build(references):
             assert abs((right - left) / preview.width - 0.5) < 0.02
             assert abs((bottom - top) / preview.height - 0.5) < 0.02
         sheet = (review / "review.html").read_text()
-        assert sheet.count('alt="Ảnh gốc ') == 1
+        assert sheet.count('alt="Reference ') == 1
         for view in ("front", "left", "back", "right", "top"):
             assert sheet.count(f'alt="Blender {view}"') == 1
             with Image.open(review / f"{view}.png") as preview:
