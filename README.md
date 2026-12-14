@@ -122,7 +122,7 @@ Use a fresh GLB filename for each generation run. Automatic reports end in `.vie
 | `integrations/` | Tool-specific GLB generation and export commands. |
 | `src/viewsculpt/` | CLI and API for reading GLBs, rendering with Metal and scoring. |
 | `viewer/` | Offline browser viewer for GLBs. |
-| `scripts/` | Modeling tool installation and wheel checks. |
+| `scripts/` | Release wheel checksum and smoke test. |
 | `tests/` | Tests that create their own data in temporary directories. |
 | `output/` | User-generated results under `sculta/`, `img2threejs/`, `blender/` and `viewer/`. |
 | `.runtime/` | Local tools and caches. |
